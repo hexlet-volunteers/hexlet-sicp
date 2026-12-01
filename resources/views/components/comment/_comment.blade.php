@@ -25,7 +25,7 @@
     </h5>
     @if ($comment->isReply())
       <div class="border my-2">
-        <div class="small text-muted ml-2">{{ $comment->parent->content }}</div>
+        <div class="small text-muted text-break ml-2">{{ $comment->parent->content }}</div>
       </div>
     @endif
     <div class="my-2 text-break">{!! MarkdownHelper::text($comment->content) !!}</div>
