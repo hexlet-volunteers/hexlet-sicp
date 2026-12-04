@@ -15,13 +15,14 @@ services:
     environment:
       APP_ENV: production
       APP_KEY: ${APP_KEY:?}
+      # Иначе RedirectIfProduction уводит запрос на localhost на боевой домен.
+      PRODUCTION_URL: https://localhost
       DB_HOST: db
       DB_PORT: 5432
       DB_DATABASE: hexlet_sicp
       DB_USERNAME: postgres
-    # В production RedirectIfProduction уводит чужой Host на боевой домен, а
-    # ForceHttps — http на https. Поэтому запрос идёт как через прокси Render и
-    # без -L: по редиректу ответил бы боевой сайт.
+    # ForceHttps в production редиректит http на https; TLS снимает прокси,
+    # поэтому запрос идёт как через него.
     healthcheck:
       test:
         - CMD
@@ -29,8 +30,6 @@ services:
         - -fsS
         - -o
         - /dev/null
-        - -H
-        - "Host: sicp.hexlet.io"
         - -H
         - "X-Forwarded-Proto: https"
         - http://localhost/
