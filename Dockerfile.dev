@@ -67,6 +67,7 @@ ENV PATH=/app/node_modules/.bin/:${PATH}
 ARG UID=1000
 ARG GID=1000
 
-RUN groupmod -g ${GID} ubuntu && usermod -u ${UID} -g ${GID} ubuntu
+RUN groupmod -g ${GID} ubuntu && usermod -u ${UID} -g ${GID} ubuntu \
+    && chown ubuntu:ubuntu /app
 
 USER ubuntu
