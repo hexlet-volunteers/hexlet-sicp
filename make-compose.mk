@@ -117,3 +117,14 @@ stage-reset:
 	docker compose -f docker-compose.stage.yml build
 	docker compose -f docker-compose.stage.yml up -d
 	docker compose -f docker-compose.stage.yml exec app make stage-init
+
+# Прод-образ из docker-compose.prod.yml: собрать, поднять и дождаться 200.
+# В CI образ собирается заранее с кэшем, поэтому там COMPOSE_PROD_UP_FLAGS=--no-build.
+COMPOSE_PROD = docker compose -f docker-compose.prod.yml
+COMPOSE_PROD_UP_FLAGS ?= --build
+
+compose-prod-check: export APP_KEY = base64:$(shell openssl rand -base64 32)
+compose-prod-check:
+	$(COMPOSE_PROD) up -d $(COMPOSE_PROD_UP_FLAGS) --wait --wait-timeout 300 \
+		|| ($(COMPOSE_PROD) logs app; $(COMPOSE_PROD) down -v; exit 1)
+	$(COMPOSE_PROD) down -v

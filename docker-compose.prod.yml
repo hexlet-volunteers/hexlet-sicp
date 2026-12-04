@@ -1,0 +1,52 @@
+# Прод-образ так, как его собирает и запускает Render: из Dockerfile, без
+# bind mount и без .env (#2092). Проверка, что он поднимается и отвечает 200:
+#   make compose-prod-check
+name: hexlet-sicp-prod
+
+services:
+  app:
+    image: hexlet-sicp-prod
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: production
+      APP_KEY: ${APP_KEY:?}
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: hexlet_sicp
+      DB_USERNAME: postgres
+    # В production RedirectIfProduction уводит чужой Host на боевой домен, а
+    # ForceHttps — http на https. Поэтому запрос идёт как через прокси Render и
+    # без -L: по редиректу ответил бы боевой сайт.
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - -H
+        - "Host: sicp.hexlet.io"
+        - -H
+        - "X-Forwarded-Proto: https"
+        - http://localhost/
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: hexlet_sicp
+      POSTGRES_HOST_AUTH_METHOD: trust
+    healthcheck:
+      # -h 127.0.0.1: на время initdb Postgres слушает только сокет, а CMD
+      # приложения сразу запускает миграции.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
