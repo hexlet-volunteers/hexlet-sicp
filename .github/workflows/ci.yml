@@ -73,6 +73,65 @@ jobs:
       - name: Scan git history for secrets
         run: '"$RUNNER_TEMP/betterleaks" git . --redact --no-banner'
 
+  # Прод-образ собирается из чистого checkout'а, как на Render, и должен
+  # подняться и ответить 200 (#2092). Dev-сборка этого не ловит: там /app —
+  # bind mount, а прод-Dockerfile больше нигде не собирается.
+  prod-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build production image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: Dockerfile
+          tags: sicp-prod
+          load: true
+          cache-from: type=gha,scope=prod-image
+          cache-to: type=gha,scope=prod-image,mode=max
+
+      - name: Start the app with PostgreSQL
+        run: |
+          docker network create sicp
+          docker run -d --name db --network sicp \
+            -e POSTGRES_DB=hexlet_sicp -e POSTGRES_PASSWORD=secret \
+            postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+          # До готовности TCP: на время initdb Postgres слушает только сокет,
+          # а CMD образа сразу запускает миграции.
+          timeout 60 sh -c 'until docker exec db pg_isready -h 127.0.0.1 -U postgres; do sleep 1; done'
+          docker run -d --name app --network sicp \
+            -e APP_ENV=production \
+            -e APP_KEY="base64:$(openssl rand -base64 32)" \
+            -e DB_HOST=db -e DB_PORT=5432 -e DB_DATABASE=hexlet_sicp \
+            -e DB_USERNAME=postgres -e DB_PASSWORD=secret \
+            sicp-prod
+
+      # В production RedirectIfProduction уводит чужой Host на боевой домен,
+      # а ForceHttps — http на https. Поэтому запрос идёт как через прокси
+      # Render, и редиректы не проходим: иначе ответил бы боевой сайт.
+      - name: Check that the app answers 200
+        run: |
+          for _ in $(seq 1 60); do
+            code=$(docker exec app curl -s -o /dev/null -w '%{http_code}' \
+              -H 'Host: sicp.hexlet.io' -H 'X-Forwarded-Proto: https' \
+              http://localhost/ || true)
+            echo "HTTP $code"
+            [ "$code" = 200 ] && exit 0
+            sleep 2
+          done
+          exit 1
+
+      - name: App logs
+        if: failure()
+        run: docker logs app
+
   build:
     runs-on: ubuntu-latest
     # Обычный прогон — около 5 минут, сборка образа без кэша — до 45.
