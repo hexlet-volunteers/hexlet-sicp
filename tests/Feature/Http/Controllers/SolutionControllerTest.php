@@ -179,4 +179,13 @@ class SolutionControllerTest extends ControllerTestCase
 
         $response->assertNotFound();
     }
+
+    public function testShowNonNumericIdIsNotFound(): void
+    {
+        // Боты стучатся в /solutions/sitemap.xml: без ограничения параметра строка
+        // уходила в PostgreSQL как bigint и роняла запрос 500-й.
+        $this->withExceptionHandling()
+            ->get('/solutions/sitemap.xml')
+            ->assertNotFound();
+    }
 }
