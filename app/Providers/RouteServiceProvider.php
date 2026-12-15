@@ -26,6 +26,8 @@ class RouteServiceProvider extends ServiceProvider
             'chapter' => '[0-9]+',
             'user'    => '[0-9]+',
             'exercise'    => '[0-9]+',
+            'solution' => '[0-9]+',
+            'comment' => '[0-9]+',
         ]);
         parent::boot();
     }
