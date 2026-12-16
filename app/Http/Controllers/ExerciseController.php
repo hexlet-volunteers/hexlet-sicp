@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\DTO\Exercise\ExerciseShowPageData;
 use App\Models\Exercise;
 use App\Models\User;
 use Illuminate\View\View;
@@ -35,13 +36,15 @@ class ExerciseController extends Controller
 
         $isShowSavedSolutionsButton = collect($userSolutions)->isEmpty();
 
-        return view('exercise.show', compact(
-            'exercise',
-            'userCompletedExercise',
-            'authUser',
-            'previousExercise',
-            'nextExercise',
-            'isShowSavedSolutionsButton'
-        ));
+        $page = new ExerciseShowPageData(
+            exercise: $exercise,
+            userCompletedExercise: $userCompletedExercise,
+            authUser: $authUser,
+            previousExercise: $previousExercise,
+            nextExercise: $nextExercise,
+            isShowSavedSolutionsButton: $isShowSavedSolutionsButton,
+        );
+
+        return view('exercise.show', $page->all());
     }
 }

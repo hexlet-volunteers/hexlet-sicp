@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Components\ActivityChart\ActivityChart;
+use App\DTO\User\UserShowPageData;
 use App\Models\User;
 use App\Models\Chapter;
 use App\Services\RatingCalculator;
@@ -43,12 +44,14 @@ class UserController extends Controller
             )
         );
 
-        return view('user.show', compact(
-            'user',
-            'position',
-            'points',
-            'activityChart',
-            'chaptersProgress'
-        ));
+        $page = new UserShowPageData(
+            user: $user,
+            position: $position,
+            points: $points,
+            activityChart: $activityChart,
+            chaptersProgress: $chaptersProgress,
+        );
+
+        return view('user.show', $page->all());
     }
 }
