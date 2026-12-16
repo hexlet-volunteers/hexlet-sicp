@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\DTO\Exercise\ExerciseShowPageData;
 use App\Models\Exercise;
 use App\Models\User;
 use Illuminate\View\View;
@@ -20,28 +21,23 @@ class ExerciseController extends Controller
     public function show(Exercise $exercise): View
     {
         $exercise->load('chapter', 'users', 'comments');
-        /** @var User $authUser */
+
         $authUser = auth()->user() ?? new User();
-        $userCompletedExercise = $authUser->exerciseMembers()
-            ->where('exercise_id', $exercise->id)
-            ->exists();
-
-        $previousExercise = Exercise::whereId($exercise->id - 1)->firstOrNew([]);
-        $nextExercise = Exercise::whereId($exercise->id + 1)->firstOrNew([]);
-
         $userSolutions = $authUser->solutions()
             ->where('exercise_id', $exercise->id)
             ->get();
 
-        $isShowSavedSolutionsButton = collect($userSolutions)->isEmpty();
+        $page = new ExerciseShowPageData(
+            exercise: $exercise,
+            userCompletedExercise: $authUser->exerciseMembers()
+                ->where('exercise_id', $exercise->id)
+                ->exists(),
+            authUser: $authUser,
+            previousExercise: Exercise::whereId($exercise->id - 1)->firstOrNew([]),
+            nextExercise: Exercise::whereId($exercise->id + 1)->firstOrNew([]),
+            isShowSavedSolutionsButton: collect($userSolutions)->isEmpty(),
+        );
 
-        return view('exercise.show', compact(
-            'exercise',
-            'userCompletedExercise',
-            'authUser',
-            'previousExercise',
-            'nextExercise',
-            'isShowSavedSolutionsButton'
-        ));
+        return view('exercise.show', ['pageData' => $page]);
     }
 }

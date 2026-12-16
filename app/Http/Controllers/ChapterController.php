@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\DTO\Chapter\ChapterShowPageData;
 use App\Models\Chapter;
 use App\Models\ChapterMember;
 use App\Models\User;
@@ -25,29 +26,28 @@ class ChapterController extends Controller
             'comments',
         ]);
 
-        /**
-         * @var User $authUser
-         */
         $authUser = auth()->user() ?? new User();
-        $previousChapter = Chapter::whereId($chapter->id - 1)->firstOrNew([]);
-        $nextChapter = Chapter::whereId($chapter->id + 1)->firstOrNew([]);
+
+        /** @var ChapterMember $currentChapterMember */
         $currentChapterMember = $chapter
-            ->members()
-            ->whereUserId($authUser->id)->firstOr(function () use ($chapter, $authUser): ChapterMember {
-                $chapterMember = new ChapterMember([]);
+                ->members()
+                ->whereUserId($authUser->id)->firstOr(function () use ($chapter, $authUser): ChapterMember {
+                    $chapterMember = new ChapterMember([]);
 
-                $chapterMember->user()->associate($authUser);
-                $chapterMember->chapter()->associate($chapter);
+                    $chapterMember->user()->associate($authUser);
+                    $chapterMember->chapter()->associate($chapter);
 
-                return $chapterMember;
-            });
+                    return $chapterMember;
+                });
 
-        return view('chapter.show', compact(
-            'currentChapterMember',
-            'chapter',
-            'authUser',
-            'previousChapter',
-            'nextChapter',
-        ));
+        $page = new ChapterShowPageData(
+            currentChapterMember: $currentChapterMember,
+            chapter: $chapter,
+            authUser: $authUser,
+            previousChapter: Chapter::whereId($chapter->id - 1)->firstOrNew([]),
+            nextChapter: Chapter::whereId($chapter->id + 1)->firstOrNew([]),
+        );
+
+        return view('chapter.show', ['pageData' => $page]);
     }
 }
