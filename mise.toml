@@ -1,0 +1,272 @@
+[settings]
+experimental = true # Required for [skills]
+skills.auto_sync = true
+
+[tools]
+"vfox:jdx/vfox-php" = "8.5.14" # Includes Composer
+node = "24"
+pnpm = "12.15.0" # package.json packageManager
+racket = "9.3"
+"conda:postgresql" = "18"
+
+[env]
+_.file = ".postgres/*.env"
+PLTUSERHOME = "{{ config_root }}/.racket"
+
+[tasks.apt]
+description = "Install system dependencies on Ubuntu before mise install"
+run = """
+sudo=""
+if [ "$(id -u)" != 0 ]; then sudo=sudo; fi
+$sudo apt-get update
+$sudo apt-get install -y --no-install-recommends \\
+  ca-certificates git curl make unzip xz-utils build-essential autoconf bison re2c pkg-config \\
+  libxml2-dev libssl-dev libicu-dev libzip-dev libonig-dev libcurl4-openssl-dev \\
+  libpng-dev libjpeg-dev libfreetype-dev libwebp-dev libgmp-dev libsodium-dev \\
+  libreadline-dev libbz2-dev libpq-dev libsqlite3-dev zlib1g-dev \\
+  libfontconfig1 libpangocairo-1.0-0 libjpeg-turbo8
+"""
+
+[tasks.deps]
+description = "Install project dependencies without changing the database"
+run = """
+raco pkg install --user --auto --skip-installed --no-docs sicp sandbox-lib rackunit-lib lazy
+make install
+composer check-platform-reqs
+"""
+
+[tasks."db:init"]
+run = "bash scripts/mise-db init"
+
+[tasks."db:start"]
+run = "bash scripts/mise-db start"
+
+[tasks."db:stop"]
+run = "bash scripts/mise-db stop"
+
+[tasks.setup]
+description = "Prepare this worktree with its own PostgreSQL cluster"
+run = """
+make env-prepare
+mise run db:init
+mise run deps
+if grep -q '^APP_KEY=$' .env; then make key; fi
+if [ -f .postgres/data/.seeded ]; then
+    DB_CONNECTION=pgsql mise exec -- make db-migrate
+else
+    DB_CONNECTION=pgsql mise exec -- make db-migrate-seed
+    touch .postgres/data/.seeded
+fi
+pnpm run build
+"""
+
+[tasks.test]
+depends = ["db:start"]
+run = "make test"
+
+[tasks.dev]
+description = "Start Laravel and Vite"
+depends = ["app", "frontend"]
+
+[tasks.app]
+depends = ["db:start"]
+run = "php artisan serve --host=127.0.0.1 --port=$PORT --no-reload"
+
+[tasks.frontend]
+depends = ["db:start"]
+run = "pnpm run dev --host 127.0.0.1 --port $VITE_PORT --strictPort"
+
+[skills.ask-matt]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/engineering/ask-matt"
+
+[skills.code-review]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/engineering/code-review"
+
+[skills.codebase-design]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/engineering/codebase-design"
+
+[skills.diagnosing-bugs]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/engineering/diagnosing-bugs"
+
+[skills.domain-modeling]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/engineering/domain-modeling"
+
+[skills.grill-with-docs]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/engineering/grill-with-docs"
+
+[skills.implement]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/engineering/implement"
+
+[skills.implement-spec]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/engineering/implement-spec"
+
+[skills.improve-codebase-architecture]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/engineering/improve-codebase-architecture"
+
+[skills.pr]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/engineering/pr"
+
+[skills.prototype]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/engineering/prototype"
+
+[skills.research]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/engineering/research"
+
+[skills.retro]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/engineering/retro"
+
+[skills.setup-matt-pocock-skills]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/engineering/setup-matt-pocock-skills"
+
+[skills.tdd]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/engineering/tdd"
+
+[skills.to-spec]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/engineering/to-spec"
+
+[skills.to-tickets]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/engineering/to-tickets"
+
+[skills.triage]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/engineering/triage"
+
+[skills.wayfinder]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/engineering/wayfinder"
+
+[skills.wizard]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/engineering/wizard"
+
+[skills.claude-handoff]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/in-progress/claude-handoff"
+
+[skills.ea]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/in-progress/ea"
+
+[skills.loop-me]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/in-progress/loop-me"
+
+[skills.perfect-docs]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/in-progress/perfect-docs"
+
+[skills.setup-ts-deep-modules]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/in-progress/setup-ts-deep-modules"
+
+[skills.software-factory]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/in-progress/software-factory"
+
+[skills.writing-beats]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/in-progress/writing-beats"
+
+[skills.writing-fragments]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/in-progress/writing-fragments"
+
+[skills.writing-shape]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/in-progress/writing-shape"
+
+[skills.git-guardrails-claude-code]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/misc/git-guardrails-claude-code"
+
+[skills.migrate-to-shoehorn]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/misc/migrate-to-shoehorn"
+
+[skills.scaffold-exercises]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/misc/scaffold-exercises"
+
+[skills.grill-me]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/productivity/grill-me"
+
+[skills.grilling]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/productivity/grilling"
+
+[skills.handoff]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/productivity/handoff"
+
+[skills.teach]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/productivity/teach"
+
+[skills.to-questionnaire]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/productivity/to-questionnaire"
+
+[skills.wait-what]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/productivity/wait-what"
+
+[skills.writing-for-agents]
+source = "github:mattpocock/skills"
+ref = "61703f8f71d668e40369940cc95e0d758d02e67b"
+path = "skills/productivity/writing-for-agents"

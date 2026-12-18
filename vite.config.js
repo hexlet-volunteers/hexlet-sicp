@@ -11,6 +11,21 @@ export default defineConfig({
   },
   server: {
     host: '0.0.0.0',
+    fs: {
+      // Vite replaces its default deny list when a project supplies one.
+      deny: [
+        '.env',
+        '.env.*',
+        '*.{crt,pem,key,p12,pfx,cer,der}',
+        '.npmrc',
+        '.yarnrc.yml',
+        '**/.git/**',
+        '**/.postgres/**',
+      ],
+    },
+    watch: {
+      ignored: ['**/.postgres/**', '**/.racket/**'],
+    },
     hmr: {
       host: 'localhost',
     },
