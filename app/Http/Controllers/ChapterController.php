@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\DTO\Chapter\ChapterShowPageData;
 use App\Models\Chapter;
 use App\Models\ChapterMember;
 use App\Models\User;
@@ -42,12 +43,14 @@ class ChapterController extends Controller
                 return $chapterMember;
             });
 
-        return view('chapter.show', compact(
-            'currentChapterMember',
-            'chapter',
-            'authUser',
-            'previousChapter',
-            'nextChapter',
-        ));
+        $page = ChapterShowPageData::fromPageData(
+            currentChapterMember: $currentChapterMember,
+            chapter: $chapter,
+            authUser: $authUser,
+            previousChapter: $previousChapter,
+            nextChapter: $nextChapter,
+        );
+
+        return view('chapter.show', $page->all());
     }
 }
