@@ -22,9 +22,12 @@ RUN apt-get update \
     postgresql-client \
     unzip \
     zip \
+    libfontconfig1 \
+    libpangocairo-1.0-0 \
+    libjpeg-turbo8 \
     racket
 
-RUN raco pkg install sicp
+RUN raco pkg install --installation --auto --no-docs sicp
 
 # ppa:ondrej/php has been merged into packages.sury.org and has no pocket newer
 # than noble, while the Ubuntu 26.04 archive only ships PHP 8.5.

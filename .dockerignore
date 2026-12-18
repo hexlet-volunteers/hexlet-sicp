@@ -1,10 +1,23 @@
 .env
+.git
+.claude
+.agents
+.aws
+.codex
 
 vendor
 node_modules
-
-storage/logs
-storage/app
-
 .composer-cache
 .pnpm-store
+
+build
+.phpunit.cache
+public/build
+public/hot
+bootstrap/cache/*.php
+storage/logs
+storage/app
+storage/solutions
+storage/debugbar/*
+storage/framework/**/*
+!storage/**/.gitignore
