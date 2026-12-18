@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export PGDATA="$PWD/.postgres/data"
+settings=.postgres/local.env
+
+# Reserve a stable slot across worktrees, including ones whose servers are stopped.
+# Slot zero belongs to Docker Compose.
+allocate_ports() {
+    local tree slot app vite db
+    local -A reserved=()
+    while IFS= read -r -d '' tree; do
+        [[ $tree == 'worktree '* ]] || continue
+        tree=${tree#worktree }
+        if [[ -f "$tree/$settings" ]]; then
+            reserved[$(sed -n 's/^PORT=//p' "$tree/$settings")]=1
+        fi
+    done < <(git worktree list --porcelain -z)
+
+    for ((slot=1; slot<=1000; slot++)); do
+        app=$((8000 + slot))
+        vite=$((5173 + slot))
+        db=$((54320 + slot))
+        [[ -z ${reserved[$app]:-} ]] || continue
+        if (: >/dev/tcp/127.0.0.1/"$app") 2>/dev/null ||
+           (: >/dev/tcp/127.0.0.1/"$vite") 2>/dev/null ||
+           (: >/dev/tcp/127.0.0.1/"$db") 2>/dev/null; then
+            continue
+        fi
+        local password
+        password=$(openssl rand -hex 24)
+        cat >"$settings.tmp" <<ENV
+PORT=$app
+APP_URL=http://localhost:$app
+SESSION_COOKIE=sicp_${app}_session
+APP_CONFIG_CACHE=.postgres/config.php
+VITE_PORT=$vite
+DB_PORT=$db
+TEST_DB_PORT=$db
+DATABASE_URL=pgsql://postgres:$password@127.0.0.1:$db/hexlet_sicp
+TEST_DATABASE_URL=pgsql://postgres:$password@127.0.0.1:$db/hexlet_sicp_test
+ENV
+        mv "$settings.tmp" "$settings"
+        return
+    done
+    echo 'No free worktree ports' >&2
+    exit 1
+}
+
+if [[ $1 == stop ]]; then
+    if pg_ctl status >/dev/null 2>&1; then
+        pg_ctl stop -m fast
+    fi
+    exit
+fi
+
+if [[ $1 == init ]]; then
+    umask 077
+    mkdir -p -m 700 .postgres
+    (
+        flock 9
+        [[ -f $settings ]] || allocate_ports
+    ) 9>"$(git rev-parse --git-common-dir)/sicp-ports.lock"
+elif [[ ! -f $PGDATA/PG_VERSION ]]; then
+    echo 'Run mise run setup first' >&2
+    exit 1
+fi
+
+export PGHOST=127.0.0.1 PGUSER=postgres
+PGPORT=$(sed -n 's/^DB_PORT=//p' "$settings")
+PGPASSWORD=$(sed -n 's|^DATABASE_URL=pgsql://postgres:\([a-f0-9]*\)@.*|\1|p' "$settings")
+export PGPORT PGPASSWORD
+
+if [[ ! -f $PGDATA/PG_VERSION ]]; then
+    initdb --locale=C --encoding=UTF8 -U postgres --auth=scram-sha-256 --pwfile=<(echo "$PGPASSWORD")
+fi
+if ! pg_ctl status >/dev/null; then
+    pg_ctl start -l "$PWD/.postgres/server.log" -o "-h $PGHOST -p $PGPORT -c unix_socket_directories="
+fi
+if [[ $1 == init ]]; then
+    for db in hexlet_sicp hexlet_sicp_test; do
+        if [[ $(psql -XAt -d postgres -c "SELECT 1 FROM pg_database WHERE datname = '$db'") != 1 ]]; then
+            createdb "$db"
+        fi
+    done
+fi

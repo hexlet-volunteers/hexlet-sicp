@@ -25,7 +25,35 @@ Hexlet SICP is a service for those studying the book Structure and Interpretatio
 Q: I get this error `Illuminate\Session\TokenMismatchException: CSRF token mismatch.`
 A: Reset your config cache `php artisan config:clear`
 
-## Requirements
+## Setup with mise (Ubuntu)
+
+Start in a new clone or worktree with mise installed. This option works without Docker.
+
+```sh
+mise trust
+mise run --skip-tools apt  # once per machine if system packages are missing (sudo)
+mise install               # PHP, Composer, Node.js, pnpm, Racket and PostgreSQL 18
+mise run setup             # dependencies, local database, migrations and frontend build
+mise run dev               # Laravel and Vite
+```
+
+Repeat these steps in each worktree, skipping `apt`. Each worktree gets its own
+`.env`. Running `setup` again preserves the application key and data.
+Use `mise run test` to run the tests.
+
+Laravel, Vite and PostgreSQL ports start at 8001, 5174 and 54321 respectively.
+Run `mise exec -- printenv APP_URL` to see the assigned URL. Data and settings
+live in `.postgres/`. Prefix manual commands with `mise exec --`, for example
+`mise exec -- php artisan migrate:status`.
+
+`mise run db:init` creates the cluster and both databases. The `dev` and `test`
+tasks start the cluster as needed. PostgreSQL keeps running when the app stops.
+Run `mise run db:stop` before removing a worktree. Use `mise run db:start` to
+restart it manually. Docker Compose keeps its own volume and original ports.
+To run Docker and mise concurrently, use separate worktrees so the two Vite
+servers do not overwrite each other's `public/hot`.
+
+## Manual installation requirements
 
 Run `composer check-platform-reqs` to check PHP deps:
 

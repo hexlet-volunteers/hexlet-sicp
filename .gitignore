@@ -1,4 +1,9 @@
 /node_modules
+/.racket/
+/.postgres/
+# mise skills sync creates local links and a manifest. Keep skill directories tracked.
+/.agents/skills/*
+!/.agents/skills/*/
 /public/hot
 /public/build
 /public/storage

@@ -25,7 +25,34 @@ A: Сбросить кеш конфига `php artisan config:clear`
 
 ## Установка
 
-### Предварительные требования
+### Установка через mise (Ubuntu)
+
+Для нового клона или worktree с установленным mise. Docker для этого варианта не нужен.
+
+```sh
+mise trust
+mise run --skip-tools apt  # один раз на машине, если нужны системные пакеты (sudo)
+mise install               # PHP, Composer, Node.js, pnpm, Racket и PostgreSQL 18
+mise run setup             # зависимости, локальная база, миграции и сборка фронтенда
+mise run dev               # Laravel и Vite
+```
+
+В каждом worktree выполните те же команды, пропустив `apt`. Копировать `.env` между
+ветками не нужно. При повторном запуске `setup` сохраняет ключ приложения и данные.
+Для тестов выполните `mise run test`.
+
+Порты Laravel, Vite и PostgreSQL начинаются с 8001, 5174 и 54321. Адрес приложения
+покажет `mise exec -- printenv APP_URL`. Данные и настройки хранятся в `.postgres/`.
+Для команд вручную используйте `mise exec --`, например `mise exec -- php artisan migrate:status`.
+
+`mise run db:init` создаёт кластер и две базы. `dev` и `test` запускают кластер
+при необходимости. После остановки приложения база продолжает работать.
+Перед удалением worktree выполните `mise run db:stop`. Для ручного запуска есть
+`mise run db:start`. Docker Compose использует отдельный том и прежние порты.
+Для одновременного запуска Docker и mise используйте разные worktree, чтобы
+два сервера Vite не перезаписывали `public/hot`.
+
+### Предварительные требования для ручной установки
 
 * PHP ^8.5
 * Composer
