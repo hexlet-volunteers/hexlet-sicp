@@ -4,11 +4,11 @@ namespace App\View\Components;
 
 use Illuminate\View\Component;
 use Illuminate\View\View;
+use LaravelLocalization;
 
 class HreflangTags extends Component
 {
     public array $languageUrls = [];
-    public string $currentLocale;
 
     public function __construct()
     {
@@ -17,32 +17,13 @@ class HreflangTags extends Component
 
     private function generateLanguageUrls(): void
     {
-        $defaultLocale = config('app.locale');
-        $this->currentLocale = app()->getLocale();
-        $segments = request()->segments();
-
-        $url = implode('/', $segments);
-
-        if ($this->currentLocale !== $defaultLocale) {
-            $url = "$this->currentLocale/$url";
-        }
-
-        if ($this->currentLocale === 'ru') {
-            $this->languageUrls['en'] = $this->removeLanguagePrefixes($url);
-        } else {
-            $this->languageUrls['ru'] = "ru/$url";
-        }
-
-        $this->languageUrls['x-default'] = $this->removeLanguagePrefixes($url);
-    }
-
-    public function removeLanguagePrefixes(string $url): string
-    {
-        return preg_replace('/(^\/ru\/?|\/ru\/?|\/?ru\/?|\/$)/u', '', $url);
+        $this->languageUrls['ru'] = LaravelLocalization::getLocalizedURL('ru');
+        $this->languageUrls['en'] = LaravelLocalization::getLocalizedURL('en');
+        $this->languageUrls['x-default'] = LaravelLocalization::getLocalizedURL('en');
     }
 
     public function render(): View
     {
-        return view('components.hreflang_tags', ['languageUrls' => $this->languageUrls, 'currentLocale' => $this->currentLocale]);
+        return view('components.hreflang_tags', ['languageUrls' => $this->languageUrls]);
     }
 }
