@@ -21,6 +21,32 @@ class SolutionController extends Controller
 {
     public function index(Request $request, NavigationBuilder $navigation): Response
     {
+        if ($request->filled("filter.exercise_id")) {
+            $filter = (array) $request->input('filter', []);
+            $exerciseId = Arr::get($filter, 'exercise_id');
+
+
+            if (!is_string($exerciseId) || !ctype_digit($exerciseId)) {
+                abort(400);
+            }
+            if (bccomp($exerciseId, '9223372036854775807') > 0) {
+                abort(400);
+            }
+        }
+
+        if ($request->filled("filter.user_id")) {
+            $filter = (array) $request->input('filter', []);
+            $userId = Arr::get($filter, 'user_id');
+
+
+            if (!is_string($userId) || !ctype_digit($userId)) {
+                abort(400);
+            }
+            if (bccomp($userId, '9223372036854775807') > 0) {
+                abort(400);
+            }
+        }
+
         $solutions = QueryBuilder::for(Solution::versioned())
             ->allowedFilters(
                 AllowedFilter::exact('exercise_id'),
