@@ -26,10 +26,7 @@ class SolutionController extends Controller
             $exerciseId = Arr::get($filter, 'exercise_id');
 
 
-            if (!is_string($exerciseId) || !ctype_digit($exerciseId)) {
-                abort(400);
-            }
-            if (bccomp($exerciseId, '9223372036854775807') > 0) {
+            if (!is_string($exerciseId) || !ctype_digit($exerciseId) || bccomp($exerciseId, '9223372036854775807') > 0) {
                 abort(400);
             }
         }
@@ -39,10 +36,7 @@ class SolutionController extends Controller
             $userId = Arr::get($filter, 'user_id');
 
 
-            if (!is_string($userId) || !ctype_digit($userId)) {
-                abort(400);
-            }
-            if (bccomp($userId, '9223372036854775807') > 0) {
+            if (!is_string($userId) || !ctype_digit($userId) || bccomp($userId, '9223372036854775807') > 0) {
                 abort(400);
             }
         }

@@ -91,6 +91,18 @@ class SolutionControllerTest extends ControllerTestCase
                 ->etc());
     }
 
+    public function testIndexFiltersByUserIdInvalidValues(): void
+    {
+        $biggerThanBigintMax = '9999972036854775807';
+
+        $this->withExceptionHandling()
+            ->get(route('solutions.index', ['filter' => ['user_id' => $biggerThanBigintMax]]))
+            ->assertBadRequest();
+
+        $this->get(route('solutions.index', ['filter' => ['user_id' => 'abc']]))
+            ->assertBadRequest();
+    }
+
     public function testIndexFiltersByExercise(): void
     {
         $exercise = Exercise::orderByDesc('id')->first();
@@ -102,6 +114,13 @@ class SolutionControllerTest extends ControllerTestCase
                 ->where('items.0.id', $solution->id)
                 ->where('filter.exerciseId', (string) $exercise->id)
                 ->etc());
+    }
+
+    public function testIndexFiltersByExerciseInvalidValues(): void
+    {
+        $this->withExceptionHandling()
+            ->get(route('solutions.index', ['filter' => ['exercise_id' => 'abc']]))
+            ->assertBadRequest();
     }
 
     public function testIndexIgnoresEmptyAndArrayFilter(): void
