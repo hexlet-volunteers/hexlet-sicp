@@ -35,6 +35,8 @@ class ChapterMemberControllerTest extends TestCase
         $user = User::factory()->create();
         $chapter = Chapter::wherePath('1.1.1')->first();
 
+        $points = $user->points;
+
         $this->actingAs($user);
 
         $response = $this->put(route('chapters.members.finish', $chapter));
@@ -57,5 +59,6 @@ class ChapterMemberControllerTest extends TestCase
             'causer_id' => $user->id,
             'causer_type' => $user::class,
         ]);
+        $this->assertSame($points + 1, $user->fresh()->points);
     }
 }
