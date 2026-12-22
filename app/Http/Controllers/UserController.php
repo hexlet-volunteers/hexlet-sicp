@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Components\ActivityChart\ActivityChart;
+use App\DTO\User\UserShowPageData;
 use App\Models\User;
 use App\Models\Chapter;
 use App\Services\RatingCalculator;
@@ -18,14 +19,8 @@ class UserController extends Controller
     ): View {
         $rating = $ratingCalculator->calculate();
         $userInRating = $rating->get($user->id);
-        $points = $user->points;
-
-        $position = $rating->has($user->id)
-            ? $userInRating->position
-            : 'N/A';
 
         $user->load('chapterMembers', 'exerciseMembers');
-        $activityChart = ActivityChart::for($user->id);
 
         $rootChapters = Chapter::with(['children', 'exercises'])
             ->whereNull('parent_id')
@@ -35,20 +30,22 @@ class UserController extends Controller
         $chapterMembers = $user->chapterMembers->keyBy('chapter_id');
         $exerciseMembers = $user->exerciseMembers->keyBy('exercise_id');
 
-        $chaptersProgress = $rootChapters->map(
-            fn($chapter) => $chapterProgressService->buildChapterProgress(
-                $chapter,
-                $chapterMembers,
-                $exerciseMembers
-            )
+        $page = new UserShowPageData(
+            user: $user,
+            position: $rating->has($user->id)
+                ? $userInRating->position
+                : 'N/A',
+            points: $user->points,
+            activityChart: ActivityChart::for($user->id),
+            chaptersProgress: $rootChapters->map(
+                fn($chapter) => $chapterProgressService->buildChapterProgress(
+                    $chapter,
+                    $chapterMembers,
+                    $exerciseMembers
+                )
+            ),
         );
 
-        return view('user.show', compact(
-            'user',
-            'position',
-            'points',
-            'activityChart',
-            'chaptersProgress'
-        ));
+        return view('user.show', ['pageData' => $page]);
     }
 }

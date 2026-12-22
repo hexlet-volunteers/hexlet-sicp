@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Http\Controllers;
 
+use App\DTO\User\UserShowPageData;
 use App\Models\Exercise;
 use App\Models\ExerciseMember;
 use Database\Seeders\ChaptersTableSeeder;
@@ -41,7 +42,7 @@ class UserControllerTest extends ControllerTestCase
 
         $response = $this->get(route('users.show', $this->user));
 
-        $response->assertViewHas('chaptersProgress', fn($progress) => $progress->count() === 5);
+        $response->assertViewHas('pageData', fn(UserShowPageData $page) => $page->chaptersProgress->count() === 5);
         $response->assertSee(route('exercises.show', $exercise));
     }
 }
