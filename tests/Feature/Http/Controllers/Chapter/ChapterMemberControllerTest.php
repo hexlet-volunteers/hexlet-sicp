@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Feature\Http\Controllers\Chapter;
+namespace Tests\Feature\Http\Controllers\Chapter;
 
 use App\Models\Chapter;
 use App\Models\ChapterMember;
@@ -17,6 +17,16 @@ class ChapterMemberControllerTest extends TestCase
         $this->seed([
             ChaptersTableSeeder::class,
         ]);
+    }
+
+    public function testGuestCantSeeFinishButton(): void
+    {
+        $chapter = Chapter::wherePath('1.1.1')->first();
+
+        $response = $this->get(route('chapters.show', $chapter));
+
+        $response->assertOk();
+        $response->assertDontSeeText(__('chapter.members.finish'));
     }
 
     public function testFinish(): void
