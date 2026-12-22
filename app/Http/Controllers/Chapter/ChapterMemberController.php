@@ -23,7 +23,7 @@ class ChapterMemberController extends Controller
         flash()->info(__('layout.flash.success'))->success();
         $activityService->logChapterMemberFinished($currentChapterMember);
 
-        return back();
+        return redirect()->route('chapters.show', $chapter);
     }
 
     private function getMember(User $user, Chapter $chapter): ChapterMember

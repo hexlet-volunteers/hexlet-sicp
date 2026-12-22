@@ -29,7 +29,7 @@ class ChapterMemberControllerTest extends TestCase
 
         $response = $this->put(route('chapters.members.finish', $chapter));
 
-        $response->assertRedirect();
+        $response->assertRedirect(route('chapters.show', $chapter));
         $response->assertSessionDoesntHaveErrors();
 
         $user->refresh();
