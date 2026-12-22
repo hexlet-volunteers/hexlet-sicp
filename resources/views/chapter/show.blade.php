@@ -58,6 +58,7 @@
             <span class="text-decoration-none text-muted">@lang('chapter.members.finished')</span><i
               class="bi bi-check-lg text-success"></i>
           @elseif ($pageData->currentChapterMember->mayFinish())
+            {{-- TODO: fix confirm messages --}}
             <a href="{{ route('chapters.members.finish', $pageData->chapter) }}" class="text-decoration-none"
               data-confirm="{{ __('chapter.members.confirm_finish', ['chapter_path' => $pageData->chapter->path]) }}"
               data-method="put">
