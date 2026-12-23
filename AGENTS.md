@@ -87,6 +87,7 @@ Hexlet SICP — трекер изучения книги SICP: пользова�
 - Базовые классы: `tests/TestCase.php` (`LazilyRefreshDatabase`, `WithFaker`) и `tests/ControllerTestCase.php` (создаёт авторизованного User в setUp). Фабрики в `database/factories`. Тесты идут на соединении `pgsql_test` (`phpunit.xml`) — отдельная база PostgreSQL, переменные `TEST_DB_*`; в контейнере из `docker compose` она создаётся скриптом `database/docker/init-databases.sql`. Без запущенной базы тесты не стартуют.
 - `TestCase::setUp` вызывает `withoutExceptionHandling()`. Чтобы проверять 403, 404 или редирект на логин, тест начинается с `withExceptionHandling()` — иначе вместо ответа прилетит исключение.
 - Гонять минимум: `php artisan test --compact --filter=<имя>` или с путём до файла. Новый тест — `php artisan make:test --phpunit <Name>`; Pest в проекте нет, все тесты — классы PHPUnit.
+- Наборы данных называй: имя видно в Allure, без него там `#0`. Два-три коротких набора — `#[TestWith]`, большие, вычисляемые или общие — `#[DataProvider]`.
 - E2e и API: `tests/playwright` и `tests/postman`. Запускаются вручную, в CI их нет (#2128). Вопрос «что покрыто тестами» включает и их.
 
 ## Security
