@@ -6,7 +6,7 @@ use Tests\TestCase;
 use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
-use PHPUnit\Framework\Attributes\TestWith;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class LoginControllerTest extends TestCase
 {
@@ -87,8 +87,7 @@ class LoginControllerTest extends TestCase
         $this->get(route('login'))->assertOk();
     }
 
-    #[TestWith(['test@example.com', 'wrong-password'], 'wrong password')]
-    #[TestWith(['unknown@example.com', 'password'], 'unknown email')]
+    #[DataProvider('dataWrongCredentials')]
     public function testLoginRejectsWrongCredentials(string $email, string $password): void
     {
         $response = $this->withExceptionHandling()->post(route('login'), [
@@ -98,6 +97,14 @@ class LoginControllerTest extends TestCase
 
         $response->assertSessionHasErrors(['email' => __('auth.failed')]);
         $this->assertGuest();
+    }
+
+    public static function dataWrongCredentials(): array
+    {
+        return [
+            'wrong password' => ['test@example.com', 'wrong-password'],
+            'unknown email' => ['unknown@example.com', 'password'],
+        ];
     }
 
     public function testLogoutReturnsToPreviousPageWithFlash(): void
