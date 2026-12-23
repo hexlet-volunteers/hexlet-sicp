@@ -87,6 +87,7 @@ Hexlet SICP — трекер изучения книги SICP: пользова�
 - Базовые классы: `tests/TestCase.php` (`LazilyRefreshDatabase`, `WithFaker`) и `tests/ControllerTestCase.php` (создаёт авторизованного User в setUp). Фабрики в `database/factories`. Тесты идут на соединении `pgsql_test` (`phpunit.xml`) — отдельная база PostgreSQL, переменные `TEST_DB_*`; в контейнере из `docker compose` она создаётся скриптом `database/docker/init-databases.sql`. Без запущенной базы тесты не стартуют.
 - `TestCase::setUp` вызывает `withoutExceptionHandling()`. Чтобы проверять 403, 404 или редирект на логин, тест начинается с `withExceptionHandling()` — иначе вместо ответа прилетит исключение.
 - Гонять минимум: `php artisan test --compact --filter=<имя>` или с путём до файла. Новый тест — `php artisan make:test --phpunit <Name>`; Pest в проекте нет, все тесты — классы PHPUnit.
+- E2e и API: `tests/playwright` и `tests/postman`. Запускаются вручную, в CI их нет (#2128). Вопрос «что покрыто тестами» включает и их.
 
 ## Security
 
@@ -109,7 +110,7 @@ Hexlet SICP — трекер изучения книги SICP: пользова�
 - Ветки: `feature/<короткое-описание>` или `fix/<короткое-описание>`. Работа идёт по issue — номер впереди: `feature/42-solution-cleanup`.
 - Коммиты: Conventional Commits — `feat: add solution cleanup`. Есть issue — номер в конце: `feat: add solution cleanup (#42)`, GitHub сам превратит его в ссылку.
 - Заголовок PR: повелительное наклонение, до 72 символов.
-- Перед push прогнать `make lint` и `make test`.
+- Перед push прогнать `make check` (тесты, линтеры, larastan).
 - **Читать файл из другой ветки — `git show <ref>:<path>`** (или `git diff <ref> -- <path>`). `git checkout <ref> -- <path>` не читает, а пишет: перетирает рабочее дерево и индекс, а с pathspec `.` — целиком.
 - Перед git-командой, меняющей рабочее дерево, проверять `git branch --show-current` и `git status --short`: в длинной сессии ветка могла смениться.
 - **Параллельные задачи — каждая в своём worktree:** `git worktree add .claude/worktrees/<имя> -b <ветка> upstream/main`. Общее рабочее дерево одно на все сессии: ветка в нём переключается под тобой, а в `AGENTS.md`, `composer.json` и `package.json` копятся чужие незакоммиченные правки — коммитить, перечисляя свои пути (`git add <path>…`). Для mise в новом worktree: `mise trust && mise install && mise run setup`. У каждого worktree свои порты, ключ приложения и базы в `.postgres/`. Не копировать `.env` основного дерева. Запуск — `mise run dev`, тесты — `mise run test`, перед удалением worktree — `mise run db:stop`. Docker Compose остаётся отдельным вариантом.

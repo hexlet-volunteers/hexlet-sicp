@@ -197,8 +197,6 @@ solution/index, solution/show
 
 `docker-compose.ci.yml` уже гоняет `make ... lint`, так что `tsc` попадает в CI автоматически. `pre-push` вызывает `make pre-push-hook` → `lint analyse`, править хук не надо.
 
-Отдельно стоит знать: `make analyse` сейчас заглушен (`@echo 'fixme'`, phpstan закомментирован), статического анализа PHP в проекте нет. После этого этапа `tsc` станет единственным работающим статическим анализатором.
-
 ### Структура `resources/js/`
 
 ```
@@ -292,9 +290,7 @@ lib/               scope.ts (useTView), format.ts
 
 13 спеков в `tests/playwright/sicp_playwright/tests/{book,profile,auth}` — единственная защита от регрессий в разметке. Селекторы построены на ARIA-ролях и видимом русском тексте, `data-testid` — 0 вхождений; к смене CSS-классов они устойчивы, но ломаются от смены **роли** элемента (`<a data-method="post">` → `<button>` превращает `getByRole('link')` в `getByRole('button')`).
 
-Проблема в другом: `baseURL` в `playwright.config.js` закомментирован, тесты ходят на прод `https://sicp.hexlet.io/ru` с реальными кредами `test@test.com`/`12345678`, а `profile/regist_del_user.spec.js` регистрирует и удаляет аккаунт **на проде**. То есть эти тесты не увидят изменения до деплоя, и «починим, когда сломается» здесь значит «сломается в проде».
-
-Страховка на один PR: `baseURL` как `process.env.PLAYWRIGHT_BASE_URL ?? 'https://sicp.hexlet.io'`, абсолютные `page.goto()` → относительные пути. После этого спеки гоняются против стенда (`docker-compose.stage.yml` уже есть) перед мержем каждого PR.
+Перед мержем PR спеки гоняются против стенда. Команда запуска — в `tests/playwright/README.md`.
 
 Фаза 1 задевает 4 спека из 13: `profile/my_progress`, `profile/my_solutions`, `profile/regist_del_user`, `book/code-review`. Под наибольшим риском `my_progress` (PR 9) — там `getByRole('tab')` и специфика `nav-pills`.
 
