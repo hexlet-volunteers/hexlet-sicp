@@ -18,6 +18,13 @@
 
 - Тесты с `#[DataProvider]` попадают в TestOps **одним** тест-кейсом: у всех наборов данных один `fullName` и один `testCaseId`, различаются параметром `Data set`.
 
+## Связь TestOps с GitHub Issues
+
+- Баги заводим в GitHub, в TestOps привязываем готовый issue: в кейсе — **Issues links**, в дефекте — **Link issue**. Инструкция для тестировщиков — [в вики](https://github.com/hexlet-volunteers/hexlet-sicp/wiki/Как-завести-баг).
+- **Create issue в дефекте не видит `hexlet-volunteers/hexlet-sicp`, и токен тут ни при чём.** Форма берёт первые 300 репозиториев владельца токена по алфавиту, репозиторий из настроек интеграции она не учитывает. Поддержка подтвердила, что лимит зашит в код ([тикет #10550](https://help.qameta.io/support/tickets/10550), нужен вход).
+- Обходной путь для этой кнопки — токен сервисного аккаунта, у которого мало репозиториев и есть доступ к `hexlet-sicp`.
+- `testops_get_issue_details` принимает ключ вида `hexlet-volunteers/hexlet-sicp/issues/2027`. С `owner/repo#2027` он отвечает `integration.endpoint.error`, хотя интеграция работает.
+
 ## MCP `allure-testops`
 
 Токен Allure в git не лежит: заголовок собирается из `${ALLURE_TESTOPS_TOKEN}`. Чтобы сервер заработал у себя:
