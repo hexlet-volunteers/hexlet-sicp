@@ -29,7 +29,7 @@ Hexlet SICP — трекер изучения книги SICP: пользова�
 
 - **Issue, PR, триаж, метки** → `docs/agents/issue-tracker.md` и `docs/agents/triage-labels.md`.
 - **ADR и конфликт с принятым решением** → `docs/agents/domain.md`. Глоссарий — `CONTEXT.md` в корне; доменные модели — раздел «Домен (app/Models)» ниже.
-- **Allure TestOps: заливка результатов из CI, `phpunit.xml`** → `docs/agents/testing-ci.md`.
+- **Allure TestOps: заливка результатов из CI, `phpunit.xml`, связь с GitHub Issues, баг или предложение вендору** → `docs/agents/testing-ci.md`.
 - **Фронтенд: `resources/js/**`, Inertia-страница, перенос страницы с Blade, ссылки и мутации, shared props** → `docs/agents/frontend.md`. План миграции и обоснования — `docs/frontend-migration.md` и `docs/adr/0001`–`0004`.
 
 Скиллы активировать сразу, как зашёл в область, а не когда застрял:
