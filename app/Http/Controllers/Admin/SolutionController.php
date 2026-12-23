@@ -20,9 +20,16 @@ class SolutionController extends AdminController
     {
         if ($request->filled('filter.user_id')) {
             $filter = (array) $request->input('filter', []);
-            $userId = Arr::get($filter, 'user_id');
-            if (!is_string($userId) || !ctype_digit($userId) || bccomp($userId, '9223372036854775807') > 0) {
+            $userIdsString = Arr::get($filter, 'user_id');
+            if (!is_string($userIdsString)) {
                 abort(400);
+            }
+            $userIds = explode(',', $userIdsString);
+
+            foreach ($userIds as $userId) {
+                if (!ctype_digit($userId) || bccomp($userId, '9223372036854775807') > 0) {
+                    abort(400);
+                }
             }
         }
 

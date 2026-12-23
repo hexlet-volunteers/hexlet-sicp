@@ -21,23 +21,33 @@ class SolutionController extends Controller
 {
     public function index(Request $request, NavigationBuilder $navigation): Response
     {
-        if ($request->filled("filter.exercise_id")) {
+        if ($request->filled('filter.exercise_id')) {
             $filter = (array) $request->input('filter', []);
-            $exerciseId = Arr::get($filter, 'exercise_id');
-
-
-            if (!is_string($exerciseId) || !ctype_digit($exerciseId) || bccomp($exerciseId, '9223372036854775807') > 0) {
+            $exerciseIdsString = Arr::get($filter, 'exercise_id');
+            if (!is_string($exerciseIdsString)) {
                 abort(400);
+            }
+            $exerciseIds = explode(',', $exerciseIdsString);
+
+            foreach ($exerciseIds as $exerciseId) {
+                if (!ctype_digit($exerciseId) || bccomp($exerciseId, '9223372036854775807') > 0) {
+                    abort(400);
+                }
             }
         }
 
-        if ($request->filled("filter.user_id")) {
+        if ($request->filled('filter.user_id')) {
             $filter = (array) $request->input('filter', []);
-            $userId = Arr::get($filter, 'user_id');
-
-
-            if (!is_string($userId) || !ctype_digit($userId) || bccomp($userId, '9223372036854775807') > 0) {
+            $userIdsString = Arr::get($filter, 'user_id');
+            if (!is_string($userIdsString)) {
                 abort(400);
+            }
+            $userIds = explode(',', $userIdsString);
+
+            foreach ($userIds as $userId) {
+                if (!ctype_digit($userId) || bccomp($userId, '9223372036854775807') > 0) {
+                    abort(400);
+                }
             }
         }
 

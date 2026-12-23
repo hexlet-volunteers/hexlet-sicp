@@ -101,6 +101,12 @@ class SolutionControllerTest extends ControllerTestCase
 
         $this->get(route('solutions.index', ['filter' => ['user_id' => 'abc']]))
             ->assertBadRequest();
+
+        $this->get(route('solutions.index', ['filter' => ['user_id' => '1,2']]))
+            ->assertOk();
+
+        $this->get(route('solutions.index', ['filter' => ['user_id' => '1,abc']]))
+            ->assertBadRequest();
     }
 
     public function testIndexFiltersByExercise(): void
@@ -120,6 +126,12 @@ class SolutionControllerTest extends ControllerTestCase
     {
         $this->withExceptionHandling()
             ->get(route('solutions.index', ['filter' => ['exercise_id' => 'abc']]))
+            ->assertBadRequest();
+
+        $this->get(route('solutions.index', ['filter' => ['exercise_id' => '1,2']]))
+            ->assertOk();
+
+        $this->get(route('solutions.index', ['filter' => ['exercise_id' => '1,abc']]))
             ->assertBadRequest();
     }
 
