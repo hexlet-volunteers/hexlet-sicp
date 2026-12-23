@@ -99,8 +99,8 @@ class ProfileControllerTest extends ControllerTestCase
     public static function dataInvalidNamesProvider(): array
     {
         return [
-            ['-'],
-            [Str::random(256)],
+            'one character' => ['-'],
+            '256 characters' => [Str::random(256)],
         ];
     }
 }
