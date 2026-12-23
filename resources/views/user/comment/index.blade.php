@@ -24,12 +24,12 @@
               <tr>
                 <td>
                   @if ($comment->commentable instanceof \App\Models\Exercise)
-                    <a title="{{ __('exercise.exercise') }} {{ $comment->commentable->path }}"
+                    <a title="{{ __('exercise.exercise', ['exercise' => $comment->commentable->getFullTitle()]) }}"
                       href="{{ route('exercises.show', [$comment->commentable]) . '#exercise-discussion' }}">
                       {{ $comment->commentable->getFullTitle() }}
                     </a>
                   @else
-                    <a title="{{ __('chapter.chapter') }} {{ $comment->commentable->path }}"
+                    <a title="{{ __('chapter.chapter', ['chapter' => $comment->commentable->getFullTitle()]) }}"
                       href="{{ route('chapters.show', $comment->commentable) }}">
                       {{ App\Helpers\ChapterHelper::fullChapterName($comment->commentable->path) }}
                     </a>
