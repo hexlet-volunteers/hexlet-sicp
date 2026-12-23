@@ -6,6 +6,7 @@ use Tests\TestCase;
 use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class LoginControllerTest extends TestCase
 {
@@ -79,5 +80,44 @@ class LoginControllerTest extends TestCase
 
         $response->assertRedirect(route('home'));
         $this->assertAuthenticatedAs($admin);
+    }
+
+    public function testLoginPageIsAvailable(): void
+    {
+        $this->get(route('login'))->assertOk();
+    }
+
+    #[DataProvider('dataWrongCredentials')]
+    public function testLoginRejectsWrongCredentials(string $email, string $password): void
+    {
+        $response = $this->withExceptionHandling()->post(route('login'), [
+            'email' => $email,
+            'password' => $password,
+        ]);
+
+        $response->assertSessionHasErrors(['email' => __('auth.failed')]);
+        $this->assertGuest();
+    }
+
+    public static function dataWrongCredentials(): array
+    {
+        return [
+            'wrong password' => ['test@example.com', 'wrong-password'],
+            'unknown email' => ['unknown@example.com', 'password'],
+        ];
+    }
+
+    public function testLogoutReturnsToPreviousPageWithFlash(): void
+    {
+        $user = User::where('email', $this->email)->firstOrFail();
+
+        $response = $this->actingAs($user)
+            ->from(route('pages.show', ['page' => 'about']))
+            ->followingRedirects()
+            ->post(route('logout'));
+
+        $response->assertViewIs('pages.about.en');
+        $response->assertSee(__('auth.logout'));
+        $this->assertGuest();
     }
 }
