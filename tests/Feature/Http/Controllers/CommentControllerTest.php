@@ -11,6 +11,7 @@ use Database\Seeders\ExercisesTableSeeder;
 use Database\Seeders\UsersTableSeeder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\ControllerTestCase;
 
@@ -245,6 +246,42 @@ class CommentControllerTest extends ControllerTestCase
         $this->assertNotSoftDeleted($comment);
     }
 
+    /**
+     * @param class-string<Chapter|Exercise> $commentableClass
+     */
+    #[DataProvider('dataCommentable')]
+    public function testCommentHtmlIsEscapedInDiscussion(string $commentableClass): void
+    {
+        auth()->logout();
+        $commentable = $commentableClass::first();
+        $this->createHtmlComment($commentable);
+
+        $this->assertCommentHtmlIsEscaped($this->get($this->getModelActionRoute('show', $commentable)));
+    }
+
+    #[DataProvider('dataLatestCommentsPages')]
+    public function testCommentHtmlIsEscapedInLatestComments(string $routeName): void
+    {
+        $this->createHtmlComment(Chapter::first());
+
+        $this->assertCommentHtmlIsEscaped($this->get(route($routeName)));
+    }
+
+    public function testCommentHtmlIsEscapedInUserComments(): void
+    {
+        $this->createHtmlComment(Chapter::first());
+
+        $this->assertCommentHtmlIsEscaped($this->get(route('users.comments.index', $this->user)));
+    }
+
+    public static function dataLatestCommentsPages(): array
+    {
+        return [
+            'latest comments' => ['comments.index'],
+            'home' => ['home'],
+        ];
+    }
+
     public static function dataCommentable(): array
     {
         return [
@@ -259,6 +296,20 @@ class CommentControllerTest extends ControllerTestCase
         return route("{$routesGroup}.{$action}", [
             Str::singular($routesGroup) => $model,
         ]);
+    }
+
+    private function createHtmlComment(Model $commentable): void
+    {
+        Comment::factory()
+            ->user($this->user)
+            ->commentable($commentable)
+            ->create(['content' => '**bold** <script>alert(1)</script>']);
+    }
+
+    private function assertCommentHtmlIsEscaped(TestResponse $response): void
+    {
+        $response->assertSee('<strong>bold</strong> &lt;script&gt;alert(1)&lt;/script&gt;', false);
+        $response->assertDontSee('<script>alert(1)</script>', false);
     }
 
     private function createComment(User $user, Model $commentable): Comment
