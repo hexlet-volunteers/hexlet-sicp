@@ -37,7 +37,7 @@
               <ul class="list-unstyled">
                 @foreach ($exercises as $exercise)
                   <li>
-                    <a title="{{ __('exercise.exercise') }} {{ $exercise->path }}"
+                    <a title="{{ __('exercise.exercise', ['exercise' => $exercise->path]) }}"
                       href="{{ route('exercises.show', $exercise) }}">
                       {{ $exercise->getFullTitle() }}
                     </a>

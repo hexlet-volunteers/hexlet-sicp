@@ -11,8 +11,7 @@
   {{ getTitleContent(__('exercise.exercise', ['exercise' => $pageData->exercise->getFullTitle()])) }}
 @endsection
 @section('description')
-  {{ __('exercise.exercise') }} {{ $pageData->exercise->path }} {{ $pageData->exercise->getTitle() }}
-  {{ __('exercise.show.description') }}
+  {{ __('exercise.exercise', ['exercise' => $pageData->exercise->getFullTitle()]) }} {{ __('exercise.show.description') }}
 @endsection
 @section('content')
   {{ Breadcrumbs::render('exercise', $pageData->exercise) }}
