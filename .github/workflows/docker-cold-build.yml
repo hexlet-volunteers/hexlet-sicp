@@ -9,8 +9,10 @@ on:
 permissions:
   contents: read
 
+# В форках джобы пропускаются: там нет секретов, а прогоны не нужны.
 jobs:
   prod-image:
+    if: github.repository == 'hexlet-volunteers/hexlet-sicp'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

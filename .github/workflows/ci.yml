@@ -37,10 +37,12 @@ env:
   # нет, поэтому проверку выключаем.
   BUILDX_BAKE_ENTITLEMENTS_FS: "0"
 
+# В форках джобы пропускаются: там нет секретов, а прогоны не нужны.
 jobs:
   # Статическая проверка воркфлоу: синтаксис, выражения, входы actions,
   # инъекции в run:, закрепление actions на SHA (#2071).
   jactionlint:
+    if: github.repository == 'hexlet-volunteers/hexlet-sicp'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -52,6 +54,7 @@ jobs:
   # Секреты во всей истории git (#2071): вся история сканируется за секунды,
   # поэтому каждый прогон проверяет её целиком. Ложные находки — в .betterleaksignore.
   betterleaks:
+    if: github.repository == 'hexlet-volunteers/hexlet-sicp'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -78,6 +81,7 @@ jobs:
   # этого не ловит: там /app — bind mount, а прод-Dockerfile больше нигде не
   # собирается.
   prod-image:
+    if: github.repository == 'hexlet-volunteers/hexlet-sicp'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -103,6 +107,7 @@ jobs:
         run: make compose-prod-check COMPOSE_PROD_UP_FLAGS=--no-build
 
   build:
+    if: github.repository == 'hexlet-volunteers/hexlet-sicp'
     runs-on: ubuntu-latest
     # Обычный прогон — около 5 минут, сборка образа без кэша — до 45.
     timeout-minutes: 60
