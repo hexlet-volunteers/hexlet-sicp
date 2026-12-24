@@ -59,9 +59,15 @@ const ControlBox = () => {
     }
     try {
       const response = await axios.post(url, data)
-      const { protocol, host } = document.location
-      const message = `${t('solution.saved')}: ${protocol}//${host}/solutions/${response.data.save_result.id}`
-      dispatch(showNotification({ style: 'success', content: message }))
+      const { solutionsUrl } = window.sicpEditorData
+      dispatch(showNotification({
+        style: 'success',
+        content: t('solution.saved'),
+        link: {
+          text: t('solution.open'),
+          url: `${solutionsUrl}/${response.data.save_result.id}`,
+        },
+      }))
     }
     catch {
       const message = t('solution.saveFailed')

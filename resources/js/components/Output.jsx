@@ -13,7 +13,7 @@ const statusToTypeMap = {
 const Output = () => {
   const { t } = useTranslation()
   const { resultStatus, output } = useSelector((state) => state.checkResult)
-  const { show, style, content } = useSelector((state) => state.notification)
+  const { show, style, content, link } = useSelector((state) => state.notification)
 
   const message = t(`message.${resultStatus}`)
 
@@ -24,6 +24,12 @@ const Output = () => {
       ? (
           <Alert className="mt-3 mx-3 mb-0" variant={style}>
             {content}
+            {link && (
+              <>
+                {' '}
+                <Alert.Link href={link.url}>{link.text}</Alert.Link>
+              </>
+            )}
           </Alert>
         )
       : null

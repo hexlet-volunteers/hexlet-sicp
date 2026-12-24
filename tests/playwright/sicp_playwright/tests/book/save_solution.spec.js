@@ -18,8 +18,9 @@ test('saving new solution', async ({ page }) => {
   await page.getByText('#| BEGIN (Введите свое решение) |##| END |#').fill('#| BEGIN (Введите свое решение) |#\nmy playwright solution\n#| END |#');
   await page.getByRole('button', { name: 'Сохранить' }).click();
 
-  // Ищем подтверждение сохранения решения, используем регулярку
-  await expect(page.getByText(/Решение сохранено: \S+\/solutions\/\d+/)).toBeVisible({ timeout: 10000 });
+  // Ищем подтверждение сохранения и ссылку на решение, адрес проверяем регуляркой
+  await expect(page.getByText('Решение сохранено.')).toBeVisible({ timeout: 10000 });
+  await expect(page.getByRole('link', { name: 'Открыть решение' })).toHaveAttribute('href', /\/solutions\/\d+$/);
 
   // Сделать скрин результата
   await page.screenshot({ path: './screenshots/new_solution.png', fullPage: true });

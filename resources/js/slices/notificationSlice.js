@@ -9,12 +9,14 @@ const slice = createSlice({
     show: false,
     style: 'success',
     content: null,
+    link: null,
   },
   reducers: {
-    showNotification(state, { payload: { content, style } }) {
+    showNotification(state, { payload: { content, style, link = null } }) {
       state.show = true
       state.content = content
       state.style = style
+      state.link = link
     },
     hideNotification(state) {
       state.show = false
