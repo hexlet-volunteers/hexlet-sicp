@@ -5,11 +5,13 @@ namespace Tests\Feature\Http\Controllers\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Qameta\Allure\Attribute\DisplayName;
 use Tests\TestCase;
 use App\Models\User;
 
 class RegisterControllerTest extends TestCase
 {
+    #[DisplayName('Нельзя зарегистрироваться с кириллическим email')]
     public function testRegisterWithCyrillicEmail(): void
     {
         $this->expectException(\Illuminate\Validation\ValidationException::class);
@@ -31,6 +33,7 @@ class RegisterControllerTest extends TestCase
         ]);
     }
 
+    #[DisplayName('Нельзя зарегистрироваться с email без доменной зоны')]
     public function testRegisterWithMissingDomain(): void
     {
         $this->expectException(\Illuminate\Validation\ValidationException::class);
@@ -52,6 +55,7 @@ class RegisterControllerTest extends TestCase
         ]);
     }
 
+    #[DisplayName('Пользователь может зарегистрироваться')]
     public function testRegisterWithValidEmail(): void
     {
         $name = $this->faker->name;
@@ -76,6 +80,7 @@ class RegisterControllerTest extends TestCase
         $this->assertTrue(Hash::check($password, $user->password));
     }
 
+    #[DisplayName('Страница регистрации открывается')]
     public function testRegistrationPageIsAvailable(): void
     {
         $this->get(route('register'))->assertOk();
@@ -84,6 +89,7 @@ class RegisterControllerTest extends TestCase
     /**
      * @param array<string, string> $overrides
      */
+    #[DisplayName('Регистрация проходит с непривычными, но допустимыми данными')]
     #[DataProvider('dataAcceptedForms')]
     public function testRegisterAcceptsForm(array $overrides, string $expectedEmail): void
     {
@@ -108,6 +114,7 @@ class RegisterControllerTest extends TestCase
         ];
     }
 
+    #[DisplayName('Нельзя зарегистрироваться с некорректным email')]
     #[DataProvider('dataInvalidEmails')]
     public function testRegisterRejectsInvalidEmail(string $email): void
     {
@@ -130,11 +137,13 @@ class RegisterControllerTest extends TestCase
         ];
     }
 
+    #[DisplayName('Нельзя зарегистрироваться без email')]
     public function testRegisterRejectsEmptyEmail(): void
     {
         $this->assertRegistrationFails(['email' => ''], 'email', __('validation.required', ['attribute' => 'email']));
     }
 
+    #[DisplayName('Нельзя зарегистрироваться с уже занятым email')]
     public function testRegisterRejectsTakenEmail(): void
     {
         User::factory()->create(['email' => 'user@example.com']);
@@ -146,6 +155,7 @@ class RegisterControllerTest extends TestCase
         $this->assertDatabaseCount('users', 1);
     }
 
+    #[DisplayName('Нельзя зарегистрироваться с паролем короче 8 символов')]
     public function testRegisterRejectsShortPassword(): void
     {
         $this->assertRegistrationFails(
@@ -155,6 +165,7 @@ class RegisterControllerTest extends TestCase
         );
     }
 
+    #[DisplayName('Нельзя зарегистрироваться, если пароли не совпадают')]
     public function testRegisterRejectsMismatchedPasswordConfirmation(): void
     {
         $this->assertRegistrationFails(
@@ -164,6 +175,7 @@ class RegisterControllerTest extends TestCase
         );
     }
 
+    #[DisplayName('Нельзя зарегистрироваться с именем длиннее 255 символов')]
     public function testRegisterRejectsTooLongName(): void
     {
         $this->assertRegistrationFails(

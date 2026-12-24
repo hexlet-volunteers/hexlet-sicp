@@ -1,6 +1,6 @@
 # Тесты в CI и Allure TestOps
 
-Результаты PHPUnit уезжают в Allure TestOps (проект `hs`, projectId 100). Имена тест-кейсов задаёт код — ADR-0005.
+Результаты PHPUnit уезжают в Allure TestOps (проект `hs`, projectId 100). Имена тест-кейсов задаёт код: новому тесту нужен `#[DisplayName]` с понятным русским именем — ADR-0005.
 
 ## phpunit.xml
 

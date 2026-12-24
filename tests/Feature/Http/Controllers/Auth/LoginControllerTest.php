@@ -7,6 +7,7 @@ use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Qameta\Allure\Attribute\DisplayName;
 
 class LoginControllerTest extends TestCase
 {
@@ -23,6 +24,7 @@ class LoginControllerTest extends TestCase
         ]);
     }
 
+    #[DisplayName('После входа пользователь попадает на страницу, которую хотел открыть')]
     public function testLoginAndRedirectToPreviousUrlWhenSessionHasPreviousUrl(): void
     {
         $previousUrl = '/ru/chapters/6';
@@ -39,6 +41,7 @@ class LoginControllerTest extends TestCase
         $response->assertRedirect($previousUrl);
     }
 
+    #[DisplayName('После входа пользователь попадает на страницу своего обучения')]
     public function testLoginAndRedirectToProgressPageWhenNoPreviousUrlInSession(): void
     {
         $progressUrl = route('my.show');
@@ -55,6 +58,7 @@ class LoginControllerTest extends TestCase
         $response->assertRedirect($progressUrl);
     }
 
+    #[DisplayName('Dev-логин недоступен вне локального окружения')]
     public function testDevLoginIsNotAvailableOutsideLocal(): void
     {
         $this->withExceptionHandling();
@@ -67,6 +71,7 @@ class LoginControllerTest extends TestCase
         $this->assertGuest();
     }
 
+    #[DisplayName('Dev-логин в локальном окружении входит под администратором')]
     public function testDevLoginAuthenticatesAdminInLocal(): void
     {
         // Подмена окружения выключает и пропуск CSRF, завязанный на env=testing,
@@ -82,11 +87,13 @@ class LoginControllerTest extends TestCase
         $this->assertAuthenticatedAs($admin);
     }
 
+    #[DisplayName('Страница входа открывается')]
     public function testLoginPageIsAvailable(): void
     {
         $this->get(route('login'))->assertOk();
     }
 
+    #[DisplayName('Нельзя войти с неверным email или паролем')]
     #[DataProvider('dataWrongCredentials')]
     public function testLoginRejectsWrongCredentials(string $email, string $password): void
     {
@@ -107,6 +114,7 @@ class LoginControllerTest extends TestCase
         ];
     }
 
+    #[DisplayName('После выхода пользователь остаётся на той же странице и видит сообщение')]
     public function testLogoutReturnsToPreviousPageWithFlash(): void
     {
         $user = User::where('email', $this->email)->firstOrFail();

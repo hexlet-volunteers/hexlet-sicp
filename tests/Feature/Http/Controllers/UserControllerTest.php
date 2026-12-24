@@ -8,10 +8,14 @@ use App\Models\ExerciseMember;
 use Database\Seeders\ChaptersTableSeeder;
 use Database\Seeders\ExercisesTableSeeder;
 use PHPUnit\Framework\Attributes\TestWith;
+use Qameta\Allure\Attribute\DisplayName;
+use Qameta\Allure\Attribute\Feature;
 use Tests\ControllerTestCase;
 
+#[Feature('Публичный профиль')]
 class UserControllerTest extends ControllerTestCase
 {
+    #[DisplayName('Страница профиля пользователя доступна')]
     public function testShow(): void
     {
         $response = $this->get(route('users.show', $this->user));

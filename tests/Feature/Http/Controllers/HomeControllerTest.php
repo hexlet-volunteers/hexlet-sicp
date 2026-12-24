@@ -10,10 +10,14 @@ use App\Models\ExerciseMember;
 use Database\Seeders\ChaptersTableSeeder;
 use Database\Seeders\ExercisesTableSeeder;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Qameta\Allure\Attribute\DisplayName;
+use Qameta\Allure\Attribute\Feature;
 use Tests\ControllerTestCase;
 
+#[Feature('Главная страница')]
 class HomeControllerTest extends ControllerTestCase
 {
+    #[DisplayName('Открытие главной страницы')]
     public function testIndex(): void
     {
         $response = $this->get(route('home'));
@@ -21,6 +25,7 @@ class HomeControllerTest extends ControllerTestCase
         $response->assertOk();
     }
 
+    #[DisplayName('На главной странице нет ссылки на dev-логин')]
     public function testNotSeeDevLogin(): void
     {
         $response = $this->get(route('home'));
@@ -30,6 +35,7 @@ class HomeControllerTest extends ControllerTestCase
         );
     }
 
+    #[DisplayName('Удалённый комментарий не показывается на главной странице')]
     public function testLogItemsDoesNotIncludeDeletedSubjects(): void
     {
         $this->seed([
@@ -51,6 +57,7 @@ class HomeControllerTest extends ControllerTestCase
         $response->assertDontSee($comment->content);
     }
 
+    #[DisplayName('Статистика на главной странице фильтруется по периоду')]
     #[DataProvider('dataStatisticFilters')]
     public function testStatisticIsFilteredByPeriod(
         string $filter,
