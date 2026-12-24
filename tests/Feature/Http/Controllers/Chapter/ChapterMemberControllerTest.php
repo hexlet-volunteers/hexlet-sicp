@@ -21,7 +21,7 @@ class ChapterMemberControllerTest extends TestCase
 
     public function testGuestCantSeeFinishButton(): void
     {
-        $chapter = Chapter::wherePath('1.1.1')->first();
+        $chapter = Chapter::wherePath('1.1.1')->firstOrFail();
 
         $response = $this->get(route('chapters.show', $chapter));
 
@@ -43,6 +43,17 @@ class ChapterMemberControllerTest extends TestCase
 
         $response->assertRedirect(route('chapters.show', $chapter));
         $response->assertSessionDoesntHaveErrors();
+
+        $this->assertDatabaseHas('chapter_members', [
+            'chapter_id' => $chapter->id,
+            'user_id' => $user->id,
+            'state' => 'finished',
+        ]);
+
+        $response = $this->get(route('chapters.show', $chapter));
+        $response->assertOk();
+        $response->assertSeeText(__('chapter.members.finished'));
+        $response->assertDontSeeText(__('chapter.members.finish'));
 
         $user->refresh();
 
