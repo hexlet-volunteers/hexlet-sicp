@@ -13,8 +13,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Qameta\Allure\Attribute\DisplayName;
+use Qameta\Allure\Attribute\Feature;
 use Tests\ControllerTestCase;
 
+#[Feature('Комментарии')]
 class CommentControllerTest extends ControllerTestCase
 {
     public function setUp(): void
@@ -29,6 +32,7 @@ class CommentControllerTest extends ControllerTestCase
         $this->actingAs($this->user);
     }
 
+    #[DisplayName('Страница последних комментариев открывается')]
     public function testIndex(): void
     {
         $response = $this->get(route('comments.index'));
@@ -36,6 +40,7 @@ class CommentControllerTest extends ControllerTestCase
         $response->assertOk();
     }
 
+    #[DisplayName('Страница главы или упражнения с комментарием открывается')]
     #[DataProvider('dataCommentable')]
     public function testShow(string $commentableClass): void
     {
@@ -49,6 +54,7 @@ class CommentControllerTest extends ControllerTestCase
         $response->assertOk();
     }
 
+    #[DisplayName('Пользователь может оставить комментарий')]
     #[DataProvider('dataCommentable')]
     public function testStore(string $commentableClass): void
     {
@@ -70,6 +76,7 @@ class CommentControllerTest extends ControllerTestCase
         $this->assertDatabaseHas('comments', $commentData);
     }
 
+    #[DisplayName('Пользователь может отредактировать свой комментарий')]
     #[DataProvider('dataCommentable')]
     public function testUpdate(string $commentableClass): void
     {
@@ -99,6 +106,7 @@ class CommentControllerTest extends ControllerTestCase
         ]);
     }
 
+    #[DisplayName('Пользователь может удалить свой комментарий')]
     #[DataProvider('dataCommentable')]
     public function testDestroy(string $commentableClass): void
     {
@@ -118,6 +126,7 @@ class CommentControllerTest extends ControllerTestCase
         $this->assertDatabaseMissing('comments', $commentData);
     }
 
+    #[DisplayName('Пользователь может ответить на комментарий')]
     public function testStoreReplySavesParent(): void
     {
         $chapter = Chapter::first();
@@ -140,6 +149,7 @@ class CommentControllerTest extends ControllerTestCase
         ]);
     }
 
+    #[DisplayName('Нельзя ответить на комментарий из другого обсуждения')]
     public function testStoreReplyToCommentFromAnotherDiscussionFails(): void
     {
         $this->withExceptionHandling();
@@ -160,6 +170,7 @@ class CommentControllerTest extends ControllerTestCase
         $this->assertDatabaseMissing('comments', ['content' => 'reply']);
     }
 
+    #[DisplayName('Нельзя оставить комментарий к несуществующей главе')]
     public function testStoreForMissingCommentableFails(): void
     {
         $this->withExceptionHandling();
@@ -177,6 +188,7 @@ class CommentControllerTest extends ControllerTestCase
         $this->assertDatabaseMissing('comments', ['content' => 'orphan']);
     }
 
+    #[DisplayName('Гость не может оставить комментарий')]
     public function testStoreByGuestIsForbidden(): void
     {
         $this->withExceptionHandling();
@@ -194,6 +206,7 @@ class CommentControllerTest extends ControllerTestCase
         $this->assertDatabaseMissing('comments', ['content' => 'guest']);
     }
 
+    #[DisplayName('Нельзя перенести комментарий в другое обсуждение')]
     public function testUpdateCannotMoveCommentToAnotherDiscussion(): void
     {
         $this->withExceptionHandling();
@@ -217,6 +230,7 @@ class CommentControllerTest extends ControllerTestCase
         ]);
     }
 
+    #[DisplayName('Пользователь не может отредактировать чужой комментарий')]
     public function testUpdateOfForeignCommentIsForbidden(): void
     {
         $this->withExceptionHandling();
@@ -234,6 +248,7 @@ class CommentControllerTest extends ControllerTestCase
         $this->assertDatabaseHas('comments', ['id' => $comment->id, 'content' => $comment->content]);
     }
 
+    #[DisplayName('Пользователь не может удалить чужой комментарий')]
     public function testDestroyOfForeignCommentIsForbidden(): void
     {
         $this->withExceptionHandling();
@@ -249,6 +264,7 @@ class CommentControllerTest extends ControllerTestCase
     /**
      * @param class-string<Chapter|Exercise> $commentableClass
      */
+    #[DisplayName('HTML из комментария не выполняется на странице главы или упражнения')]
     #[DataProvider('dataCommentable')]
     public function testCommentHtmlIsEscapedInDiscussion(string $commentableClass): void
     {
@@ -259,6 +275,7 @@ class CommentControllerTest extends ControllerTestCase
         $this->assertCommentHtmlIsEscaped($this->get($this->getModelActionRoute('show', $commentable)));
     }
 
+    #[DisplayName('HTML из комментария не выполняется на главной и в последних комментариях')]
     #[DataProvider('dataLatestCommentsPages')]
     public function testCommentHtmlIsEscapedInLatestComments(string $routeName): void
     {
@@ -267,6 +284,7 @@ class CommentControllerTest extends ControllerTestCase
         $this->assertCommentHtmlIsEscaped($this->get(route($routeName)));
     }
 
+    #[DisplayName('HTML из комментария не выполняется на странице комментариев пользователя')]
     public function testCommentHtmlIsEscapedInUserComments(): void
     {
         $this->createHtmlComment(Chapter::first());

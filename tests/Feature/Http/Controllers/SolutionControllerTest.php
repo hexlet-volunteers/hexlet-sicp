@@ -10,8 +10,11 @@ use Database\Seeders\ExercisesTableSeeder;
 use Illuminate\Database\Eloquent\Factories\Sequence;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Inertia\Testing\AssertableInertia as Assert;
+use Qameta\Allure\Attribute\DisplayName;
+use Qameta\Allure\Attribute\Feature;
 use Tests\ControllerTestCase;
 
+#[Feature('Сохраненные решения')]
 class SolutionControllerTest extends ControllerTestCase
 {
     private Exercise $exercise;
@@ -39,6 +42,7 @@ class SolutionControllerTest extends ControllerTestCase
         $this->actingAs($this->user);
     }
 
+    #[DisplayName('Страница сохраненных решений доступна')]
     public function testIndex(): void
     {
         $latest = Solution::factory()->for($this->user)->create([
@@ -131,6 +135,7 @@ class SolutionControllerTest extends ControllerTestCase
                 ->etc());
     }
 
+    #[DisplayName('Страница сохраненного решения доступна')]
     public function testShow(): void
     {
         $exercise = $this->solution->exercise;
@@ -168,6 +173,7 @@ class SolutionControllerTest extends ControllerTestCase
                 ->etc());
     }
 
+    #[DisplayName('Страница сохраненного решения удаленного пользователя недоступна')]
     public function testShowSolutionOfTrashedUser(): void
     {
         $this->expectException(ModelNotFoundException::class);
