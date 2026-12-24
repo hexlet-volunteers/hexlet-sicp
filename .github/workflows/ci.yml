@@ -36,13 +36,13 @@ env:
   # кэша в /tmp/.docker-cache вне контекста. У docker compose build такого флага
   # нет, поэтому проверку выключаем.
   BUILDX_BAKE_ENTITLEMENTS_FS: "0"
+  # В форках тесты идут, но не заливаются: токена TestOps там нет.
+  UPLOAD_TO_TESTOPS: ${{ github.event_name == 'push' && github.repository == 'hexlet-volunteers/hexlet-sicp' }}
 
-# В форках джобы пропускаются: там нет секретов, а прогоны не нужны.
 jobs:
   # Статическая проверка воркфлоу: синтаксис, выражения, входы actions,
   # инъекции в run:, закрепление actions на SHA (#2071).
   jactionlint:
-    if: github.repository == 'hexlet-volunteers/hexlet-sicp'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -54,7 +54,6 @@ jobs:
   # Секреты во всей истории git (#2071): вся история сканируется за секунды,
   # поэтому каждый прогон проверяет её целиком. Ложные находки — в .betterleaksignore.
   betterleaks:
-    if: github.repository == 'hexlet-volunteers/hexlet-sicp'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -81,7 +80,6 @@ jobs:
   # этого не ловит: там /app — bind mount, а прод-Dockerfile больше нигде не
   # собирается.
   prod-image:
-    if: github.repository == 'hexlet-volunteers/hexlet-sicp'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -107,7 +105,6 @@ jobs:
         run: make compose-prod-check COMPOSE_PROD_UP_FLAGS=--no-build
 
   build:
-    if: github.repository == 'hexlet-volunteers/hexlet-sicp'
     runs-on: ubuntu-latest
     # Обычный прогон — около 5 минут, сборка образа без кэша — до 45.
     timeout-minutes: 60
@@ -144,7 +141,7 @@ jobs:
       # main, а launch'и по PR разбавили бы историю каждого тест-кейса кодом,
       # который в main не попал.
       - name: Set up allurectl
-        if: github.event_name == 'push'
+        if: env.UPLOAD_TO_TESTOPS == 'true'
         uses: allure-framework/setup-allurectl@2d89ee0b7ba2f59dbe9849b6df5763cab78e14db # v1.0.3
         with:
           allure-endpoint: ${{ env.ALLURE_ENDPOINT }}
@@ -157,7 +154,6 @@ jobs:
       # шаг с `if: always()` не нужен.
       - name: Run CI
         env:
-          UPLOAD_TO_TESTOPS: ${{ github.event_name == 'push' }}
           ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
         run: |
           # Каталог создаём заранее: watch начинает индексировать сразу, а
@@ -181,7 +177,7 @@ jobs:
       # зелёном прогоне: на красном отсутствие результатов может быть
       # следствием падения сборки, и вторая ошибка лишь запутает.
       - name: Check that test results were produced
-        if: success() && github.event_name == 'push'
+        if: success() && env.UPLOAD_TO_TESTOPS == 'true'
         shell: bash
         run: |
           count=$(find "$ALLURE_RESULTS" -name '*-result.json' | wc -l)

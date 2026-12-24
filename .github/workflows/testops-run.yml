@@ -27,7 +27,7 @@ env:
   COMPOSE_FILE: docker-compose.ci.yml
   COMPOSE_PROJECT_NAME: hexlet-sicp-ci
 
-# В форках джобы пропускаются: там нет секретов, а прогоны не нужны.
+# В форках нет токена TestOps, без него запуск бесполезен.
 jobs:
   tests:
     if: github.repository == 'hexlet-volunteers/hexlet-sicp'

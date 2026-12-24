@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 
-# В форках джобы пропускаются: там нет секретов, а прогоны не нужны.
+# В форках не нужен: полная сборка занимает до часа.
 jobs:
   prod-image:
     if: github.repository == 'hexlet-volunteers/hexlet-sicp'
