@@ -11,6 +11,7 @@ use App\DTO\Solution\SolutionShowPageData;
 use App\Models\Exercise;
 use App\Models\Solution;
 use App\Support\Navigation\NavigationBuilder;
+use App\QueryFilters\FiltersInteger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Inertia\Response;
@@ -21,41 +22,11 @@ class SolutionController extends Controller
 {
     public function index(Request $request, NavigationBuilder $navigation): Response
     {
-        if ($request->filled('filter.exercise_id')) {
-            $filter = (array) $request->input('filter', []);
-            $exerciseIdsString = Arr::get($filter, 'exercise_id');
-            if (!is_string($exerciseIdsString)) {
-                abort(400);
-            }
-            $exerciseIds = explode(',', $exerciseIdsString);
-
-            foreach ($exerciseIds as $exerciseId) {
-                if (!ctype_digit($exerciseId) || bccomp($exerciseId, '9223372036854775807') > 0) {
-                    abort(400);
-                }
-            }
-        }
-
-        if ($request->filled('filter.user_id')) {
-            $filter = (array) $request->input('filter', []);
-            $userIdsString = Arr::get($filter, 'user_id');
-            if (!is_string($userIdsString)) {
-                abort(400);
-            }
-            $userIds = explode(',', $userIdsString);
-
-            foreach ($userIds as $userId) {
-                if (!ctype_digit($userId) || bccomp($userId, '9223372036854775807') > 0) {
-                    abort(400);
-                }
-            }
-        }
-
         $solutions = QueryBuilder::for(Solution::versioned())
             ->allowedFilters(
-                AllowedFilter::exact('exercise_id'),
+                AllowedFilter::custom('exercise_id', new FiltersInteger()),
+                AllowedFilter::custom('user_id', new FiltersInteger()),
                 AllowedFilter::partial('user.name'),
-                AllowedFilter::exact('user_id'),
             )
             ->with(['user', 'exercise'])
             ->whereHas('user')
