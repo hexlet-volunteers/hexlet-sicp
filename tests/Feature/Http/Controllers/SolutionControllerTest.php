@@ -105,6 +105,8 @@ class SolutionControllerTest extends ControllerTestCase
         $anotherUser = User::factory()->create();
         Solution::factory()->for($anotherUser)->for($this->exercise)->create();
 
+        Solution::factory()->for(User::factory())->for($this->exercise)->create();
+
         $userIds = collect([$this->user->id, $anotherUser->id]);
 
         $this->get(route('solutions.index', [
@@ -119,7 +121,6 @@ class SolutionControllerTest extends ControllerTestCase
         $this->get(route('solutions.index', ['filter' => ['user_id' => '1,abc']]))
             ->assertBadRequest();
     }
-
     public function testIndexFiltersByExercise(): void
     {
         $exercise = Exercise::orderByDesc('id')->first();
