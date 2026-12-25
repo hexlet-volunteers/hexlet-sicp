@@ -21,7 +21,9 @@ Issue titles and bodies in this repo are written in **Russian** — see the exis
 
 Beyond the triage vocabulary (see `triage-labels.md`), the repo already has a working set of topical labels. Reuse them instead of inventing new ones:
 
-`frontend`, `backend`, `php`, `javascript`, `layout`, `bootstrap5`, `react-editor`, `translation`, `content`, `SEO`, `security`, `compliance`, `task`, `bug`, `enhancement`, `documentation`, `feature request`, `good first issue`, `help wanted`, `dependencies`, `docker`, `github_actions`, `hacktoberfest`.
+`frontend`, `backend`, `php`, `javascript`, `layout`, `bootstrap5`, `react-editor`, `translation`, `content`, `SEO`, `security`, `compliance`, `task`, `bug`, `enhancement`, `documentation`, `feature request`, `students`, `help wanted`, `dependencies`, `docker`, `github_actions`.
+
+`students` — простая задача, зарезервирована за студентами Хекслета. `help wanted` — открыта всем. `good first issue` и `hacktoberfest` не ставить: они приводят посторонних на студенческие задачи. Правила — `CONTRIBUTING.md`.
 
 ## Pull requests as a triage surface
 
