@@ -1,0 +1,9 @@
+{
+  "$schema": "vendor/infection/infection/resources/schema.json",
+  "source": {"directories": ["app"]},
+  // Тесты ходят в одну базу pgsql_test: параллельные потоки ломали бы друг друга.
+  "threads": 1,
+  // По умолчанию 10 с. Тесты с Racket дольше, а таймаут засчитывается как убитый мутант.
+  "timeout": 60,
+  "logs": {"text": "build/infection.log"}
+}

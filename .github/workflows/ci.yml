@@ -20,7 +20,7 @@ permissions:
   contents: read
 
 # Адрес TestOps и id проекта — не секреты: адрес лежит открытым текстом в
-# .mcp.json, id проекта — в docs/adr/0005 и docs/testops-manual-names.md.
+# .mcp.json, id проекта — в docs/adr/0005.
 # Держать их в секретах значило бы настраивать CI на значения, которые никто
 # не может перечитать глазами. Секрет здесь только токен.
 env:
@@ -36,6 +36,8 @@ env:
   # кэша в /tmp/.docker-cache вне контекста. У docker compose build такого флага
   # нет, поэтому проверку выключаем.
   BUILDX_BAKE_ENTITLEMENTS_FS: "0"
+  # В форках тесты идут, но не заливаются: токена TestOps там нет.
+  SHOULD_UPLOAD_TO_TESTOPS: ${{ github.event_name == 'push' && github.repository == 'hexlet-volunteers/hexlet-sicp' }}
 
 jobs:
   # Статическая проверка воркфлоу: синтаксис, выражения, входы actions,
@@ -139,7 +141,7 @@ jobs:
       # main, а launch'и по PR разбавили бы историю каждого тест-кейса кодом,
       # который в main не попал.
       - name: Set up allurectl
-        if: github.event_name == 'push'
+        if: env.SHOULD_UPLOAD_TO_TESTOPS == 'true'
         uses: allure-framework/setup-allurectl@2d89ee0b7ba2f59dbe9849b6df5763cab78e14db # v1.0.3
         with:
           allure-endpoint: ${{ env.ALLURE_ENDPOINT }}
@@ -152,7 +154,6 @@ jobs:
       # шаг с `if: always()` не нужен.
       - name: Run CI
         env:
-          UPLOAD_TO_TESTOPS: ${{ github.event_name == 'push' }}
           ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
         run: |
           # Каталог создаём заранее: watch начинает индексировать сразу, а
@@ -162,7 +163,7 @@ jobs:
           # отказывается работать с репозиторием («dubious ownership»).
           # UID в bash есть, но не экспортируется; docker-compose.ci.yml берёт его как build-arg.
           export UID
-          if [ "$UPLOAD_TO_TESTOPS" = "true" ]; then
+          if [ "$SHOULD_UPLOAD_TO_TESTOPS" = "true" ]; then
             allurectl watch \
               --launch-name "main #${{ github.run_number }} $(git rev-parse --short HEAD)" \
               -- make ci
@@ -176,7 +177,7 @@ jobs:
       # зелёном прогоне: на красном отсутствие результатов может быть
       # следствием падения сборки, и вторая ошибка лишь запутает.
       - name: Check that test results were produced
-        if: success() && github.event_name == 'push'
+        if: success() && env.SHOULD_UPLOAD_TO_TESTOPS == 'true'
         shell: bash
         run: |
           count=$(find "$ALLURE_RESULTS" -name '*-result.json' | wc -l)

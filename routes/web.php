@@ -49,6 +49,7 @@ Route::group([
     Route::resource('solutions', 'SolutionController')->only('index', 'show');
     Route::namespace('Chapter')->prefix('chapters/{chapter}')->group(function (): void {
         Route::put('members/finish', [ChapterMemberController::class, 'finish'])
+            ->middleware('auth')
             ->name('chapters.members.finish');
     });
 

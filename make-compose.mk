@@ -58,6 +58,9 @@ compose-test:
 compose-test-coverage:
 	docker compose run --rm application make test-coverage
 
+compose-test-mutation:
+	docker compose run --rm application make test-mutation $(if $(MUTATION_FILTER),MUTATION_FILTER=$(MUTATION_FILTER))
+
 compose-check:
 	docker compose run --rm application make check
 

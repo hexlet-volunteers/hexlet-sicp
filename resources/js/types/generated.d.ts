@@ -134,9 +134,37 @@ declare namespace App {
             export type CheckSolutionData = {
                 solution_code: string;
             };
+            export type ExerciseData = {
+                id: number;
+                has_tests: boolean;
+                test_code: string;
+                has_teacher_solution: boolean;
+                teacher_solution_code: string;
+                prepared_code: string;
+                original_code: string;
+            };
             export type SaveSolutionData = {
                 user_id: number;
                 solution_code: string;
+            };
+        }
+        namespace Chapter {
+            export type ChapterShowPageData = {
+                currentChapterMember: undefined;
+                chapter: undefined;
+                authUser: undefined;
+                previousChapter: undefined;
+                nextChapter: undefined;
+            };
+        }
+        namespace Exercise {
+            export type ExerciseShowPageData = {
+                exercise: undefined;
+                userCompletedExercise: boolean;
+                authUser: undefined;
+                previousExercise: undefined;
+                nextExercise: undefined;
+                isShowSavedSolutionsButton: boolean;
             };
         }
         namespace My {
@@ -265,6 +293,15 @@ declare namespace App {
             export type SolutionVersionData = {
                 id: number;
                 content: string;
+            };
+        }
+        namespace User {
+            export type UserShowPageData = {
+                user: undefined;
+                position: string | number;
+                points: number;
+                activityChart: undefined;
+                chaptersProgress: undefined[];
             };
         }
     }

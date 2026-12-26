@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Feature\Http\Controllers\Chapter;
+namespace Tests\Feature\Http\Controllers\Chapter;
 
 use App\Models\Chapter;
 use App\Models\ChapterMember;
@@ -19,18 +19,41 @@ class ChapterMemberControllerTest extends TestCase
         ]);
     }
 
+    public function testGuestCantSeeFinishButton(): void
+    {
+        $chapter = Chapter::wherePath('1.1.1')->firstOrFail();
+
+        $response = $this->get(route('chapters.show', $chapter));
+
+        $response->assertOk();
+        $response->assertDontSeeText(__('chapter.members.finish'));
+    }
+
     public function testFinish(): void
     {
         /** @var User $user */
         $user = User::factory()->create();
         $chapter = Chapter::wherePath('1.1.1')->first();
 
+        $points = $user->points;
+
         $this->actingAs($user);
 
         $response = $this->put(route('chapters.members.finish', $chapter));
 
-        $response->assertRedirect();
+        $response->assertRedirect(route('chapters.show', $chapter));
         $response->assertSessionDoesntHaveErrors();
+
+        $this->assertDatabaseHas('chapter_members', [
+            'chapter_id' => $chapter->id,
+            'user_id' => $user->id,
+            'state' => 'finished',
+        ]);
+
+        $response = $this->get(route('chapters.show', $chapter));
+        $response->assertOk();
+        $response->assertSeeText(__('chapter.members.finished'));
+        $response->assertDontSeeText(__('chapter.members.finish'));
 
         $user->refresh();
 
@@ -47,5 +70,6 @@ class ChapterMemberControllerTest extends TestCase
             'causer_id' => $user->id,
             'causer_type' => $user::class,
         ]);
+        $this->assertSame($points + 1, $user->fresh()->points);
     }
 }

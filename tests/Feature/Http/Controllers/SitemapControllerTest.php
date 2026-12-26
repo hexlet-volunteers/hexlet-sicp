@@ -3,10 +3,14 @@
 namespace Tests\Feature\Http\Controllers;
 
 use App\Models\Exercise;
+use Qameta\Allure\Attribute\DisplayName;
+use Qameta\Allure\Attribute\Feature;
 use Tests\TestCase;
 
+#[Feature('Sitemap')]
 class SitemapControllerTest extends TestCase
 {
+    #[DisplayName('Sitemap сайта корректна и доступна')]
     public function testIndex(): void
     {
         $exercise = Exercise::factory()->create();

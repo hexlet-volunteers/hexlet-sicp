@@ -50,6 +50,14 @@ test-sandbox:
 test-coverage:
 	XDEBUG_MODE=coverage php artisan test --coverage-clover build/logs/clover.xml
 
+# Мутационное тестирование, запускать вручную: ищет код, поломку которого тесты не замечают.
+# Нужен Xdebug или pcov. Выжившие мутанты — в build/infection.log.
+# Другие файлы: make test-mutation MUTATION_FILTER=app/Models/User.php
+MUTATION_FILTER ?= app/Services,app/Policies
+
+test-mutation:
+	XDEBUG_MODE=coverage vendor/bin/infection --filter=$(MUTATION_FILTER)
+
 # Старые ошибки заморожены в phpstan-baseline.neon; починил — `make analyse-baseline`.
 analyse:
 	composer exec phpstan -- analyse --memory-limit=512M --no-progress

@@ -1,0 +1,122 @@
+name: TestOps run
+
+# Запуск выбранных автотестов кнопкой Run из Allure TestOps. Отдельно от ci.yml:
+# там же запустились бы линтеры, сборка прод-образа и сканер секретов.
+on:
+  workflow_dispatch:
+    inputs:
+      # Оба входа передаёт TestOps. Без любого из них GitHub ответит ему 422.
+      ALLURE_JOB_RUN_ID:
+        description: "Service parameter. Leave blank."
+        required: false
+      ALLURE_USERNAME:
+        description: "Service parameter. Leave blank."
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  ALLURE_ENDPOINT: https://hexlet.testops.cloud
+  ALLURE_PROJECT_ID: "100"
+  # Обязателен, дефолта у allurectl нет — см. ci.yml.
+  ALLURE_RESULTS: build/allure-results
+  ALLURE_JOB_RUN_ID: ${{ inputs.ALLURE_JOB_RUN_ID }}
+  ALLURE_USERNAME: ${{ inputs.ALLURE_USERNAME }}
+  BUILDX_BAKE_ENTITLEMENTS_FS: "0"
+  COMPOSE_FILE: docker-compose.ci.yml
+  COMPOSE_PROJECT_NAME: hexlet-sicp-ci
+
+# В форках нет токена TestOps, без него запуск бесполезен.
+jobs:
+  tests:
+    if: github.repository == 'hexlet-volunteers/hexlet-sicp'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Кэши наполняет ci.yml, здесь только читаем.
+      - name: Restore Docker layers
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/.docker-cache
+          key: docker-${{ hashFiles('Dockerfile.dev', 'xdebug.ini') }}
+          restore-keys: |
+            docker-
+
+      - name: Restore PHP and JS dependencies
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .composer-cache
+            .pnpm-store
+          key: deps-${{ hashFiles('composer.lock', 'pnpm-lock.yaml') }}
+          restore-keys: |
+            deps-
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Set up allurectl
+        uses: allure-framework/setup-allurectl@2d89ee0b7ba2f59dbe9849b6df5763cab78e14db # v1.0.3
+        with:
+          allure-endpoint: ${{ env.ALLURE_ENDPOINT }}
+          allure-token: ${{ secrets.ALLURE_TOKEN }}
+          allure-project-id: ${{ env.ALLURE_PROJECT_ID }}
+
+      # Адаптер allure-phpunit план тестов не читает и прогнал бы всё подряд,
+      # поэтому сами переводим план в --filter. Якоря обязательны: без них
+      # testShow захватит и testShowNonNumericIdIsNotFound. Хвост « with data
+      # set» нужен тестам с #[DataProvider] и #[TestWith].
+      - name: Build PHPUnit filter from the test plan
+        if: env.ALLURE_JOB_RUN_ID != ''
+        env:
+          ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
+        run: |
+          allurectl job-run plan --output-file testplan.json
+          cat testplan.json
+          filter=$(jq -r '
+            [.tests[]?.selector | gsub("\\\\"; "\\\\")] | unique
+            | if length == 0 then "" else "~^(?:" + join("|") + ")(?: with data set .*)?$~" end
+          ' testplan.json)
+          if [ -z "$filter" ]; then
+            echo "::notice::План пуст — запускаем все тесты"
+          fi
+          echo "PHPUNIT_FILTER=$filter" >> "$GITHUB_ENV"
+
+      - name: Prepare application
+        run: |
+          mkdir -p "$ALLURE_RESULTS"
+          # См. шаг Run CI в ci.yml.
+          export UID
+          docker compose build
+          docker compose run --rm -T application make setup
+
+      # Фильтр, под который ничего не подошло, должен ронять прогон, а не
+      # показывать тестировщику зелёный результат без единого теста.
+      - name: Run tests
+        env:
+          ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
+        run: |
+          export UID
+          args=(--fail-on-empty-test-suite)
+          if [ -n "${PHPUNIT_FILTER:-}" ]; then
+            args+=(--filter "$PHPUNIT_FILTER")
+          fi
+          allurectl watch \
+            --launch-name "manual #${{ github.run_number }} $(git rev-parse --short HEAD)" \
+            -- docker compose run --rm -T application vendor/bin/phpunit "${args[@]}"
+
+      - name: Check that test results were produced
+        if: success()
+        shell: bash
+        run: |
+          count=$(find "$ALLURE_RESULTS" -name '*-result.json' | wc -l)
+          echo "файлов результатов: $count"
+          if [ "$count" -eq 0 ]; then
+            echo "::error::$ALLURE_RESULTS пуст — в TestOps уехал пустой launch"
+            exit 1
+          fi

@@ -14,6 +14,7 @@ Hexlet SICP &mdash; это сервис для тех, кто изучает к�
 
 ## Участие в разработке
 
+* Перед PR прочитайте, [как взять задачу](CONTRIBUTING.md#участие-в-разработке)
 * Обсуждение идёт в [Telegram Hexlet](https://t.me/hexletcommunity/12) в канале Волонтеры
 * [Плейлист записей созвонов участников](https://www.youtube.com/playlist?list=PL37_xn2SVZdCJ-xgB-phFaWrp25Kc3cLk)
 

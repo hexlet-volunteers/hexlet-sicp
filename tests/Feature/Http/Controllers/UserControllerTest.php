@@ -2,15 +2,20 @@
 
 namespace Tests\Feature\Http\Controllers;
 
+use App\DTO\User\UserShowPageData;
 use App\Models\Exercise;
 use App\Models\ExerciseMember;
 use Database\Seeders\ChaptersTableSeeder;
 use Database\Seeders\ExercisesTableSeeder;
 use PHPUnit\Framework\Attributes\TestWith;
+use Qameta\Allure\Attribute\DisplayName;
+use Qameta\Allure\Attribute\Feature;
 use Tests\ControllerTestCase;
 
+#[Feature('Публичный профиль')]
 class UserControllerTest extends ControllerTestCase
 {
+    #[DisplayName('Страница профиля пользователя доступна')]
     public function testShow(): void
     {
         $response = $this->get(route('users.show', $this->user));
@@ -41,7 +46,7 @@ class UserControllerTest extends ControllerTestCase
 
         $response = $this->get(route('users.show', $this->user));
 
-        $response->assertViewHas('chaptersProgress', fn($progress) => $progress->count() === 5);
+        $response->assertViewHas('pageData', fn(UserShowPageData $page) => $page->chaptersProgress->count() === 5);
         $response->assertSee(route('exercises.show', $exercise));
     }
 }

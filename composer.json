@@ -54,6 +54,7 @@
         "barryvdh/laravel-debugbar": "^4.2",
         "barryvdh/laravel-ide-helper": "^3.0",
         "heroku/heroku-buildpack-php": "^299",
+        "infection/infection": "^0.35.16",
         "larastan/larastan": "^3.1",
         "laravel/boost": "^2.4",
         "mockery/mockery": "^1.6",
@@ -69,7 +70,8 @@
         "optimize-autoloader": true,
         "sort-packages": true,
         "allow-plugins": {
-            "dealerdirect/phpcodesniffer-composer-installer": true
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "infection/extension-installer": true
         }
     },
     "extra": {

@@ -11,7 +11,6 @@ racket = "9.3"
 
 [env]
 _.file = ".postgres/*.env"
-PLTUSERHOME = "{{ config_root }}/.racket"
 
 [tasks.apt]
 description = "Install system dependencies on Ubuntu before mise install"
@@ -29,8 +28,10 @@ $sudo apt-get install -y --no-install-recommends \\
 
 [tasks.deps]
 description = "Install project dependencies without changing the database"
+# Racket packages are shared by all worktrees, and raco fails instead of waiting for its own lock.
 run = """
-raco pkg install --user --auto --skip-installed --no-docs sicp sandbox-lib rackunit-lib lazy
+mkdir -p ~/.cache
+flock ~/.cache/hexlet-sicp-raco.lock raco pkg install --user --auto --skip-installed --no-docs sicp sandbox-lib rackunit-lib lazy
 make install
 composer check-platform-reqs
 """

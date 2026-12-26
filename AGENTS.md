@@ -29,7 +29,7 @@ Hexlet SICP — трекер изучения книги SICP: пользова�
 
 - **Issue, PR, триаж, метки** → `docs/agents/issue-tracker.md` и `docs/agents/triage-labels.md`.
 - **ADR и конфликт с принятым решением** → `docs/agents/domain.md`. Глоссарий — `CONTEXT.md` в корне; доменные модели — раздел «Домен (app/Models)» ниже.
-- **Allure TestOps: заливка результатов из CI, `phpunit.xml`** → `docs/agents/testing-ci.md`.
+- **Allure TestOps: заливка результатов из CI, `phpunit.xml`, связь с GitHub Issues, баг или предложение вендору** → `docs/agents/testing-ci.md`.
 - **Фронтенд: `resources/js/**`, Inertia-страница, перенос страницы с Blade, ссылки и мутации, shared props** → `docs/agents/frontend.md`. План миграции и обоснования — `docs/frontend-migration.md` и `docs/adr/0001`–`0004`.
 
 Скиллы активировать сразу, как зашёл в область, а не когда застрял:
@@ -50,6 +50,7 @@ Hexlet SICP — трекер изучения книги SICP: пользова�
 - `.github/workflows` проверяет jactionlint — отдельной джобой в CI, в `make lint` его нет: в образе бинарника нет. Локально: `mise exec github:jdx/jactionlint@2.3.0 -- jactionlint` (короткое имя `jactionlint` есть только в свежем реестре mise), `--fix` чинит механическое, `--online` закрепляет новые actions на SHA. Новый `uses:` — только по SHA с комментарием-версией (`@<sha> # v1.2.3`): так Renovate обновляет и SHA, и комментарий.
 - `make analyse` — larastan (level 5), гоняется в CI и pre-push. Старые ошибки заморожены в `phpstan-baseline.neon`, новые валят сборку. Починил ошибку из baseline — `make analyse-baseline` и закоммить файл: иначе phpstan упадёт на устаревшей записи.
 - Testsuite четыре — `Unit`, `Feature`, `Exercises`, `Sandbox`; по умолчанию запускается `Feature`.
+- `make test-mutation` — мутационное тестирование (Infection), только вручную, в CI его нет. По умолчанию `app/Services` и `app/Policies`, другие файлы — `MUTATION_FILTER=<путь>`. Нужен Xdebug или pcov, в Docker Xdebug есть. Мутанты на точных лимитах (`limit(100)` → `99`) — шум, тесты ради них не писать.
 - Racket (`raco`) нужен для `Exercises` и для `CheckControllerTest` в `Feature`. Локально его может не быть — тогда падают именно они, и это не регрессия: свои изменения проверять по остальным тестам.
 - `make start` (без Docker) поднимает приложение через **Heroku CLI** — `heroku local -f Procfile.dev`, а не `artisan serve`. Без установленного `heroku` работает только `make start-app` / `make start-frontend` или compose-цели.
 - Локальная dev-база бывает пустой (нет даже таблицы `migrations`) — тогда `php artisan migrate --seed`. `make db-prepare` делает `migrate:fresh` и сносит всё: сначала убедиться, что в базе нечего терять.
@@ -87,6 +88,8 @@ Hexlet SICP — трекер изучения книги SICP: пользова�
 - Базовые классы: `tests/TestCase.php` (`LazilyRefreshDatabase`, `WithFaker`) и `tests/ControllerTestCase.php` (создаёт авторизованного User в setUp). Фабрики в `database/factories`. Тесты идут на соединении `pgsql_test` (`phpunit.xml`) — отдельная база PostgreSQL, переменные `TEST_DB_*`; в контейнере из `docker compose` она создаётся скриптом `database/docker/init-databases.sql`. Без запущенной базы тесты не стартуют.
 - `TestCase::setUp` вызывает `withoutExceptionHandling()`. Чтобы проверять 403, 404 или редирект на логин, тест начинается с `withExceptionHandling()` — иначе вместо ответа прилетит исключение.
 - Гонять минимум: `php artisan test --compact --filter=<имя>` или с путём до файла. Новый тест — `php artisan make:test --phpunit <Name>`; Pest в проекте нет, все тесты — классы PHPUnit.
+- Наборы данных называй: имя видно в Allure, без него там `#0`. Два-три коротких набора — `#[TestWith]`, большие, вычисляемые или общие — `#[DataProvider]`.
+- E2e и API: `tests/playwright` и `tests/postman`. Запускаются вручную, в CI их нет (#2128). Вопрос «что покрыто тестами» включает и их.
 
 ## Security
 
@@ -109,7 +112,7 @@ Hexlet SICP — трекер изучения книги SICP: пользова�
 - Ветки: `feature/<короткое-описание>` или `fix/<короткое-описание>`. Работа идёт по issue — номер впереди: `feature/42-solution-cleanup`.
 - Коммиты: Conventional Commits — `feat: add solution cleanup`. Есть issue — номер в конце: `feat: add solution cleanup (#42)`, GitHub сам превратит его в ссылку.
 - Заголовок PR: повелительное наклонение, до 72 символов.
-- Перед push прогнать `make lint` и `make test`.
+- Перед push прогнать `make check` (тесты, линтеры, larastan).
 - **Читать файл из другой ветки — `git show <ref>:<path>`** (или `git diff <ref> -- <path>`). `git checkout <ref> -- <path>` не читает, а пишет: перетирает рабочее дерево и индекс, а с pathspec `.` — целиком.
 - Перед git-командой, меняющей рабочее дерево, проверять `git branch --show-current` и `git status --short`: в длинной сессии ветка могла смениться.
 - **Параллельные задачи — каждая в своём worktree:** `git worktree add .claude/worktrees/<имя> -b <ветка> upstream/main`. Общее рабочее дерево одно на все сессии: ветка в нём переключается под тобой, а в `AGENTS.md`, `composer.json` и `package.json` копятся чужие незакоммиченные правки — коммитить, перечисляя свои пути (`git add <path>…`). Для mise в новом worktree: `mise trust && mise install && mise run setup`. У каждого worktree свои порты, ключ приложения и базы в `.postgres/`. Не копировать `.env` основного дерева. Запуск — `mise run dev`, тесты — `mise run test`, перед удалением worktree — `mise run db:stop`. Docker Compose остаётся отдельным вариантом.
