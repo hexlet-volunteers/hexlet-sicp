@@ -8,6 +8,7 @@ use App\DTO\Admin\UserFilterData;
 use App\DTO\PaginationData;
 use App\Models\Solution;
 use App\Support\Navigation\NavigationBuilder;
+use App\QueryFilters\FiltersInteger;
 use Illuminate\Http\Request;
 use Inertia\Response;
 use Spatie\QueryBuilder\AllowedFilter;
@@ -19,7 +20,7 @@ class SolutionController extends AdminController
     {
         $solutions = QueryBuilder::for(Solution::class)
             ->allowedFilters(
-                AllowedFilter::exact('user_id'),
+                AllowedFilter::custom('user_id', new FiltersInteger()),
                 AllowedFilter::partial('name', 'user.name'),
                 AllowedFilter::partial('email', 'user.email'),
             )
