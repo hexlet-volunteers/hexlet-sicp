@@ -125,6 +125,7 @@ class SolutionControllerTest extends ControllerTestCase
         $this->get(route('solutions.index', ['filter' => ['user_id' => '1,abc']]))
             ->assertBadRequest();
     }
+
     public function testIndexFiltersByExercise(): void
     {
         $exercise = Exercise::orderByDesc('id')->first();
