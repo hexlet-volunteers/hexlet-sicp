@@ -10,6 +10,7 @@ class CommentsRatingCalculator
     public static function calculate(): Collection
     {
         $commentsRating = User::query()
+            ->whereHas('comments')
             ->withCount('comments')
             ->orderBy('comments_count', 'DESC')
             ->limit(100)
