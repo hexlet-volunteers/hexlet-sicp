@@ -11,6 +11,7 @@ use App\DTO\Solution\SolutionShowPageData;
 use App\Models\Exercise;
 use App\Models\Solution;
 use App\Support\Navigation\NavigationBuilder;
+use App\QueryFilters\FiltersInteger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Inertia\Response;
@@ -23,9 +24,9 @@ class SolutionController extends Controller
     {
         $solutions = QueryBuilder::for(Solution::versioned())
             ->allowedFilters(
-                AllowedFilter::exact('exercise_id'),
+                AllowedFilter::custom('exercise_id', new FiltersInteger()),
+                AllowedFilter::custom('user_id', new FiltersInteger()),
                 AllowedFilter::partial('user.name'),
-                AllowedFilter::exact('user_id'),
             )
             ->with(['user', 'exercise'])
             ->whereHas('user')

@@ -99,4 +99,17 @@ class ExerciseControllerTest extends ControllerTestCase
         $response = $this->get(route('exercises.show', $this->exercise));
         $response->assertOk();
     }
+
+    public function testShowRejectsInvalidExerciseIds(): void
+    {
+        $this->withExceptionHandling()
+            ->get(route('api.exercises.show', ['exercise' => 'abc']))
+            ->assertNotFound();
+
+        $this->get(route('api.exercises.show', ['exercise' => '9223372036854775808']))
+            ->assertNotFound();
+
+        $this->get(route('api.exercises.show', ['exercise' => '1,2']))
+            ->assertNotFound();
+    }
 }

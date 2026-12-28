@@ -343,12 +343,6 @@ parameters:
 			path: tests/Feature/Http/Controllers/SolutionControllerTest.php
 
 		-
-			message: '#^Property Tests\\Feature\\Http\\Controllers\\SolutionControllerTest\:\:\$exercise is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: tests/Feature/Http/Controllers/SolutionControllerTest.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$exercise\.$#'
 			identifier: property.notFound
 			count: 1

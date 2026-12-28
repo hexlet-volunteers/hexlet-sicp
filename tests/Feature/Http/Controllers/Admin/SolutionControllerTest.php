@@ -82,6 +82,26 @@ class SolutionControllerTest extends ControllerTestCase
                 ->etc());
     }
 
+    public function testIndexFiltersByUserIdInvalidValues(): void
+    {
+        $this->actingAs($this->adminUser);
+
+        $biggerThanBigintMax = '9999972036854775807';
+
+        $this->withExceptionHandling()
+            ->get(route('admin.solutions.index', ['filter' => ['user_id' => $biggerThanBigintMax]]))
+            ->assertBadRequest();
+
+        $this->get(route('admin.solutions.index', ['filter' => ['user_id' => 'abc']]))
+            ->assertBadRequest();
+
+        $this->get(route('admin.solutions.index', ['filter' => ['user_id' => '1,2']]))
+            ->assertOk();
+
+        $this->get(route('admin.solutions.index', ['filter' => ['user_id' => '1,abc']]))
+            ->assertBadRequest();
+    }
+
     public function testPaginationKeepsFilter(): void
     {
         $this->actingAs($this->adminUser);

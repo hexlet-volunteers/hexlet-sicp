@@ -23,11 +23,11 @@ class RouteServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Route::patterns([
-            'chapter' => '[0-9]+',
-            'user'    => '[0-9]+',
-            'exercise'    => '[0-9]+',
-            'solution' => '[0-9]+',
-            'comment' => '[0-9]+',
+            'chapter' => '[0-9]{1,18}',
+            'user'    => '[0-9]{1,18}',
+            'exercise'    => '[0-9]{1,18}',
+            'solution' => '[0-9]{1,18}',
+            'comment' => '[0-9]{1,18}',
         ]);
         parent::boot();
     }

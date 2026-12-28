@@ -95,6 +95,37 @@ class SolutionControllerTest extends ControllerTestCase
                 ->etc());
     }
 
+    public function testIndexFiltersByUserIdInvalidValues(): void
+    {
+        $biggerThanBigintMax = '9999972036854775807';
+
+        $this->withExceptionHandling()
+            ->get(route('solutions.index', ['filter' => ['user_id' => $biggerThanBigintMax]]))
+            ->assertBadRequest();
+
+        $this->get(route('solutions.index', ['filter' => ['user_id' => 'abc']]))
+            ->assertBadRequest();
+
+        $anotherUser = User::factory()->create();
+        Solution::factory()->for($anotherUser)->for($this->exercise)->create();
+
+        Solution::factory()->for(User::factory())->for($this->exercise)->create();
+
+        $userIds = collect([$this->user->id, $anotherUser->id]);
+
+        $this->get(route('solutions.index', [
+            'filter' => ['user_id' => $userIds->implode(',')],
+        ]))
+            ->assertOk()
+            ->assertInertia(fn(Assert $page) => $page
+                ->where('pagination.total', 6)
+                ->has('items', 6)
+                ->etc());
+
+        $this->get(route('solutions.index', ['filter' => ['user_id' => '1,abc']]))
+            ->assertBadRequest();
+    }
+
     public function testIndexFiltersByExercise(): void
     {
         $exercise = Exercise::orderByDesc('id')->first();
@@ -106,6 +137,33 @@ class SolutionControllerTest extends ControllerTestCase
                 ->where('items.0.id', $solution->id)
                 ->where('filter.exerciseId', (string) $exercise->id)
                 ->etc());
+    }
+
+    public function testIndexFiltersByExerciseInvalidValues(): void
+    {
+        $biggerThanBigintMax = '9999972036854775807';
+
+        $this->withExceptionHandling()
+            ->get(route('solutions.index', ['filter' => ['exercise_id' => 'abc']]))
+            ->assertBadRequest();
+
+        $this->withExceptionHandling()
+            ->get(route('solutions.index', ['filter' => ['exercise_id' => $biggerThanBigintMax]]))
+            ->assertBadRequest();
+
+        $exerciseIds = Exercise::orderBy('id')->limit(2)->pluck('id');
+
+        $this->get(route('solutions.index', [
+            'filter' => ['exercise_id' => $exerciseIds->implode(',')],
+        ]))
+            ->assertOk()
+            ->assertInertia(fn(Assert $page) => $page
+                ->where('pagination.total', 2)
+                ->has('items', 2)
+                ->etc());
+
+        $this->get(route('solutions.index', ['filter' => ['exercise_id' => '1,abc']]))
+            ->assertBadRequest();
     }
 
     public function testIndexIgnoresEmptyAndArrayFilter(): void
