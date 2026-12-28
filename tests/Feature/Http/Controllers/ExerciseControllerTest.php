@@ -43,7 +43,9 @@ class ExerciseControllerTest extends ControllerTestCase
     public function testIndex(): void
     {
         $response = $this->get(route('exercises.index'));
-        $response->assertOk();
+        $response->assertOk()
+            ->assertDontSee(':exercise')
+            ->assertDontSee(':chapter');
     }
 
     #[DisplayName('На странице упражнения есть ссылки на соседние упражнения')]
@@ -97,6 +99,8 @@ class ExerciseControllerTest extends ControllerTestCase
     public function testShow(): void
     {
         $response = $this->get(route('exercises.show', $this->exercise));
-        $response->assertOk();
+        $response->assertOk()
+            ->assertDontSee(':exercise')
+            ->assertDontSee(':chapter');
     }
 }
