@@ -19,7 +19,8 @@ export default {
       impossible: 'Impossible to save now.',
     },
     solution: {
-      saved: 'Solution saved',
+      saved: 'Solution saved.',
+      open: 'Open solution',
       saveFailed: 'Failed to save solution.',
     },
     message: {

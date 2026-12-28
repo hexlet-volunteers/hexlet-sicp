@@ -109,10 +109,12 @@
     const userId = "{{ $pageData->authUser->id }}";
     const exerciseId = "{{ $pageData->exercise->id }}";
     const locale = "{{ LaravelLocalization::getCurrentLocale() }}";
+    const solutionsUrl = "{{ route('solutions.index') }}";
     window.sicpEditorData = {
       userId,
       exerciseId,
-      locale
+      locale,
+      solutionsUrl
     };
   </script>
   @viteReactRefresh
