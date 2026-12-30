@@ -5,6 +5,8 @@ namespace Tests\Feature\Http\Controllers;
 use App\DTO\Activity\ActivityItemData;
 use App\Helpers\ChapterHelper;
 use App\Models\Activity;
+use App\Models\Chapter;
+use App\Models\ChapterMember;
 use App\Models\Comment;
 use App\Models\Exercise;
 use App\Models\Solution;
@@ -18,6 +20,8 @@ use Tests\ControllerTestCase;
 class ActivityControllerTest extends ControllerTestCase
 {
     private Exercise $exercise;
+    private ChapterMember $chapterMember;
+    private Chapter $chapter;
 
     protected function setUp(): void
     {
@@ -27,8 +31,9 @@ class ActivityControllerTest extends ControllerTestCase
             ExercisesTableSeeder::class,
         ]);
 
-        $this->exercise = Exercise::first();
         $this->actingAs($this->user);
+        $this->exercise = Exercise::first();
+        $this->chapter = Chapter::where('path', '1.1.2')->firstOrFail();
     }
 
     public function testIndexIsEmpty(): void
@@ -52,10 +57,13 @@ class ActivityControllerTest extends ControllerTestCase
             ->assertOk()
             ->assertInertia(fn(Assert $page) => $page
                 ->component('Activity/Index')
-                ->has('items', 5)
-                ->where('pagination.total', 5)
-                ->where('items.0.description', __('activitylog.action_unknown'))
-                ->where('items.0.links', [])
+                ->has('items', 7)
+                ->where('pagination.total', 7)
+                ->where('items.0.description', __('activitylog.action_chapter_member_finished'))
+                ->where('items.0.links.0', [
+                    'label' => ChapterHelper::fullChapterName('1.1.2'),
+                    'href' => route('chapters.show', $this->chapter),
+                ])
                 ->where('items.1.description', trans_choice('activitylog.action_added', 2, ['count' => 2]))
                 ->where('items.1.links.1', [
                     'label' => ChapterHelper::fullChapterName('1.1.2'),
@@ -77,6 +85,18 @@ class ActivityControllerTest extends ControllerTestCase
                 ])
                 ->where('items.4.causerName', $this->user->name)
                 ->where('items.4.causerUrl', route('users.show', $this->user))
+                ->where('items.5.description', trans_choice('activitylog.action_multiple_chapters_added', 2))
+                ->has('items.5.links', 2)
+                ->where('items.5.links.0', [
+                    'label' => ChapterHelper::fullChapterName('1.1.1'),
+                    'href' => ChapterHelper::getChapterOriginLinkForNumber('1.1.1'),
+                ])
+                ->where('items.5.links.1', [
+                    'label' => ChapterHelper::fullChapterName('1.1.2'),
+                    'href' => ChapterHelper::getChapterOriginLinkForNumber('1.1.2'),
+                ])
+                ->where('items.6.description', __('activitylog.action_unknown'))
+                ->where('items.6.links', [])
                 ->etc());
     }
 
@@ -130,7 +150,17 @@ class ActivityControllerTest extends ControllerTestCase
     private function logEveryKind(): void
     {
         $service = new ActivityService();
+        $this->chapterMember ??= ChapterMember::factory()
+            ->user($this->user)
+            ->chapter($this->chapter)
+            ->create();
 
+        activity()->causedBy($this->user)->log('fictional_event');
+        activity()
+            ->causedBy($this->user)
+            ->performedOn($this->user)
+            ->withProperties(['chapters' => ['1.1.1', '1.1.2'], 'count' => 2])
+            ->log(ActivityService::ACTIVITY_MULTIPLE_CHAPTERS_ADDED);
         Solution::factory()->create(['exercise_id' => $this->exercise->id, 'user_id' => $this->user->id]);
         $service->logCompletedExercise($this->user, $this->exercise);
         Comment::factory()->user($this->user)->commentable($this->exercise)->create();
@@ -138,7 +168,10 @@ class ActivityControllerTest extends ControllerTestCase
             ->causedBy($this->user)
             ->withProperties(['chapters' => ['1.1.1', '1.1.2'], 'count' => 2])
             ->log(ActivityService::ACTIVITY_CHAPTER_ADDED);
-        activity()->causedBy($this->user)->log(ActivityService::ACTIVITY_CHAPTER_MEMBER_FINISHED);
+        activity()
+            ->causedBy($this->user)
+            ->performedOn($this->chapterMember)
+            ->log(ActivityService::ACTIVITY_CHAPTER_MEMBER_FINISHED);
 
         // Записи в одну секунду сортировались бы как попало.
         Activity::all()->each(fn(Activity $activity) => $activity->update([

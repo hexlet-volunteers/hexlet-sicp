@@ -10,6 +10,7 @@ use App\Models\Comment;
 use App\Models\Exercise;
 use App\Models\ExerciseMember;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Request;
@@ -34,7 +35,15 @@ class HomeController extends Controller
 
         $filter = Request::query('filter', '');
         $statisticTable = $this->getStatisticTable($filter);
-        $logItems = Activity::with('causer', 'subject')->latest()->limit(10)->get()
+        $logItems = Activity::with([
+            'causer',
+            'subject' => fn(MorphTo $morphTo) => $morphTo
+                ->morphWith(
+                    [ChapterMember::class => ['chapter']]
+                ),
+        ])->latest()
+            ->limit(10)
+            ->get()
             ->filter(fn(Activity $activity) => $activity->subject && $activity->causer);
         $activityChart = ActivityChart::all();
         $comments = Comment::with('user', 'commentable')->latest()->limit(10)->get()

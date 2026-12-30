@@ -127,7 +127,16 @@
                 </a>
               @break
 
+              @case('chapter_member_finished')
+                {{ $logItem->getDescription() }}
+                <a href="{{ route('chapters.show', $logItem->subject->chapter) }}">
+                  {{ App\Helpers\ChapterHelper::fullChapterName($logItem->subject->chapter->path) }}
+                </a>
+              @break
+
+              @case('added')
               @case('removed')
+
               @case('multiple_chapters_added')
                 <div class="d-block">
                   <a data-bs-toggle="collapse" href="#collapseExp{{ $logItem->id }}" aria-expanded="false"

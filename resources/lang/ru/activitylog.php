@@ -12,4 +12,6 @@ return [
     'action_completed_exercise' => 'Выполнил упражнение',
     'action_destroy_exercise' => 'Убрал упражнение из выполненных',
     'action_add_solution' => 'Добавил решение для упражнения',
+    'action_chapter_member_finished' => 'Прочитал Главу',
+    'action_multiple_chapters_added' => 'Добавил :count главу|Добавил :count главы|Добавил :count глав',
 ];

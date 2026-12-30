@@ -12,4 +12,6 @@ return [
     'action_completed_exercise' => 'Completed an exercise',
     'action_destroy_exercise' => 'Removed an exercise from completed',
     'action_add_solution' => 'Added a solution to an exercise',
+    'action_chapter_member_finished' => 'Read Chapter',
+    'action_multiple_chapters_added' => 'Added :count chapter|Added :count chapters',
 ];
